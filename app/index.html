@@ -222,6 +222,7 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .pay .who.none{font:600 13px/1.2 var(--ui);color:#666}
 .pay .amt{font:700 16px/1.2 var(--ui);color:#444;text-align:center}
 .status.live{background:rgba(179,38,30,.9);color:#fff}
+.espnwarn{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.35;color:var(--gold-ink);background:rgba(242,182,29,.14);box-shadow:inset 0 0 0 1px rgba(242,182,29,.4)}
 .edit .sq,.edit .num{cursor:pointer}
 .edit .sq:hover{background:#EEF3FF}
 .edit .num:hover{filter:brightness(.92)}
@@ -2463,14 +2464,26 @@ async function defaultGameDay(w) {
   if (want != null) now.setUTCDate(now.getUTCDate() + ((want - now.getUTCDay() + 7) % 7));
   return now.toISOString().slice(0, 10);
 }
-// Set form shared by new and rename. Re-opens with the same entries when the date doesn't fit the week.
+// The game week a set belongs in, made on the spot if the community doesn't have it yet
+async function weekRow(w, label) {
+  const found = must(await sb.from("weeks").select("id,label,league,season,sort_key,community_id")
+    .eq("community_id", w.community_id).eq("league", w.league).eq("season", w.season).eq("label", label).maybeSingle());
+  if (found) return found;
+  return must(await sb.from("weeks").insert({ community_id: w.community_id, league: w.league, season: w.season, label,
+    sort_key: leagueFor(w.league).weeks.indexOf(label) + 1 }).select().single());
+}
+// Set form shared by new and rename. The game day decides the week: a football date in another
+// week comes back with week set to that week's name, and the set is filed there. ESPN finds games
+// by week, so a set in the wrong week gets no scores. Re-opens with the same entries when the
+// date isn't in any week of the season.
 async function setForm({ title, ok, w, date, name }) {
   const r = await weekRange(w);
+  const byWeek = !!r && r.start !== r.end;
   for (;;) {
     const v = await modal({ title, ok,
-      text: `Pick the game day and the name fills in. You can change the name.` + (r && r.start !== r.end ? ` ${w.label} runs ${rangeText(r)}.` : ""),
+      text: `Pick the game day and the name fills in. You can change the name.` + (byWeek ? ` ${w.label} runs ${rangeText(r)}. A date in another week files the set under that week.` : ""),
       fields: [
-        { name: "date", label: "Game day", type: "date", value: date, required: true, ...(r ? { min: r.start, max: r.end } : {}) },
+        { name: "date", label: "Game day", type: "date", value: date, required: true, ...(r && !byWeek ? { min: r.start, max: r.end } : {}) },
         { name: "name", label: "Set name", value: name, required: true, maxlength: 80 }
       ],
       after: inputs => {
@@ -2485,8 +2498,9 @@ async function setForm({ title, ok, w, date, name }) {
     if (!v.date) { toast("Pick the game day.", true); continue; }
     if (!v.name.trim()) { toast("Enter a set name.", true); continue; }
     const msg = await dateProblem(w, v.date);
-    if (msg) { toast(msg, true); continue; }
-    return { name: v.name.trim(), game_date: v.date };
+    const week = msg ? await weekForDate(w, v.date) : "";
+    if (msg && !week) { toast(byWeek ? `${shortDate(v.date)} isn't in any ${w.league} week this season. Pick another date.` : msg, true); continue; }
+    return { name: v.name.trim(), game_date: v.date, week };
   }
 }
 async function newSet(w) {
@@ -2494,8 +2508,11 @@ async function newSet(w) {
   const v = await setForm({ title: "New board set", ok: "Create set", w, date: day, name: gameDayName(day) });
   if (!v) return;
   try {
-    const row = must(await sb.from("board_sets").insert({ community_id: w.community_id, week_id: w.id, ...v }).select().single());
+    const { week, ...fields } = v;
+    const target = week ? await weekRow(w, week) : w;
+    const row = must(await sb.from("board_sets").insert({ community_id: w.community_id, week_id: target.id, ...fields }).select().single());
     go("#/s/" + row.id);
+    if (week) toast(`Filed under ${week}. That's the week ${shortDate(fields.game_date)} falls in.`);
   } catch (e) { toast(e.message, true); }
 }
 
@@ -2520,8 +2537,13 @@ async function renameSet(set) {
     : must(await sb.from("weeks").select("id,label,league,season,sort_key,community_id").eq("id", set.week_id).maybeSingle());
   const v = await setForm({ title: "Edit board set", ok: "Save set", w: w || {}, date: set.game_date || "", name: set.name });
   if (!v) return;
-  try { must(await sb.from("board_sets").update(v).eq("id", set.id)); route(); }
-  catch (e) { toast(e.message, true); }
+  try {
+    const { week, ...fields } = v;
+    if (week) fields.week_id = (await weekRow(w, week)).id;   // the new date is in another week, so the set moves there
+    must(await sb.from("board_sets").update(fields).eq("id", set.id));
+    route();
+    if (week) toast(`Moved to ${week}. That's the week ${shortDate(fields.game_date)} falls in.`);
+  } catch (e) { toast(e.message, true); }
 }
 
 async function deleteSet(s) {
@@ -2888,6 +2910,9 @@ function boardBlock(b, mg, ctx) {
         mg && !b.locked && "-",
         mg && !b.locked && { label: "Delete board", fn: () => deleteBoard(b), cls: "danger" }
       ]), "solid barmenu")),
+    // ESPN looked and couldn't find this game. Only the people who can fix it see this.
+    canEdit && canPull(ctx) && b.scores?.note && !b.scores?.final && h("p", { class: "espnwarn", role: "status" },
+      `ESPN can't find this game, so scores and the automatic lock won't work. Check the team names, and check that this set is in the right game week${ctx?.label ? ` (it's in ${ctx.label})` : ""}.`),
     h("div", { class: "fit" }, sheet)
   );
   watchLive(b, ctx, mg, refresh);
