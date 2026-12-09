@@ -277,8 +277,15 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .fold[open]>summary::after{transform:rotate(-135deg)}
 .fold>.wcards,.fold>.list{margin:0;padding:0 10px 10px}
 .fold>.actions,.seasonact{margin:0;padding:0 10px 12px}
-.fold>.list li{align-items:center;gap:10px}
-.fold>.list .btn{flex:none}
+.gsub{margin:0 10px 8px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.gsub>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;cursor:pointer;list-style:none;font-size:14px}
+.gsub>summary::-webkit-details-marker{display:none}
+.gsub>summary .meta{font-size:12px}
+.gsub>summary::after{content:"";flex:none;width:7px;height:7px;margin-right:3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+.gsub[open]>summary::after{transform:rotate(-135deg)}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:14px;line-height:1.25}
+.grow .meta{font-size:12px}
+.grow .btn{flex:none;padding:6px 12px;font-size:13px;min-height:0}
 .fold>p.meta{margin:0;padding:0 16px 12px}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .seasonact{padding:0;margin:-8px 0 20px}
@@ -2131,9 +2138,14 @@ async function makeBowlBoard(cid, season, ev) {
 // Each is a folder of games. A game with both teams set gets a Make board button; a made board gets Open board.
 async function postseasonFolds(cid, postWeeks) {
   const out = [];
-  const when = t => t ? lockTime(t) : "Time to be set";
-  const fold = (title, meta, rows, foot) => h("details", { class: "fold" },
-    h("summary", {}, h("div", {}, h("b", {}, title), h("div", { class: "meta" }, meta))), rows, foot);
+  const when = t => t ? new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Time to be set";
+  const fold = (title, meta, ...kids) => h("details", { class: "fold" },
+    h("summary", {}, h("div", {}, h("b", {}, title), h("div", { class: "meta" }, meta))), kids);
+  // One compact row per game: teams, date and time, and the button at the end
+  const row = (teams, t, action) => h("div", { class: "grow" }, h("div", {}, h("b", {}, teams), h("div", { class: "meta" }, when(t))), action);
+  // A group of rows that opens with a tap. made = how many of its games have a board.
+  const group = (title, rows, made, open) => h("details", { class: "gsub", ...(open ? { open: "" } : {}) },
+    h("summary", {}, h("div", {}, h("b", {}, title), h("span", { class: "meta" }, ` · ${countOf(rows.length, "game")}${made ? ` · ${countOf(made, "board")} made` : ""}`))), rows);
   const seasonOf = lg => postWeeks.find(w => w.league === lg)?.season;
   try {
     const pools = must(await sb.from("pools")
@@ -2146,13 +2158,17 @@ async function postseasonFolds(cid, postWeeks) {
         return t ? `#${t.show ?? seed} ${t.name}` : from ? `Winner of game ${from}` : "To be decided"; };
       const foot = h("div", { class: "actions" }, h("a", { class: "btn", href: "#/p/" + p.id }, "See the full bracket"));
       if (!p.loaded_at) { out.push(fold(p.name, "Waiting for ESPN to post the bracket", h("p", { class: "meta" }, "Open the bracket and tap Load bracket from ESPN once it's posted."), foot)); continue; }
-      out.push(fold(p.name, `${countOf(games.length, "game")} · ${countOf(games.filter(g => g.board_id).length, "board")} made`,
-        h("ul", { class: "list" }, games.map(g => h("li", {},
-          h("div", {}, h("b", {}, `${side(g.top_seed, g.top_from)} vs ${side(g.bottom_seed, g.bottom_from)}`),
-            h("div", { class: "meta" }, `Game ${g.slot} · ${rounds[g.round - 1] || ""} · ${when(g.game_date)}`)),
+      // Grouped by round. The round being played now starts open.
+      const now = Math.min(...games.filter(g => g.winner_seed == null).map(g => g.round), 99);
+      const groups = rounds.map((name, i) => {
+        const gs = games.filter(g => g.round === i + 1);
+        return gs.length ? group(name, gs.map(g => row(`${side(g.top_seed, g.top_from)} vs ${side(g.bottom_seed, g.bottom_from)}`, g.game_date,
           g.board_id ? h("a", { class: "btn", href: "#/b/" + g.board_id }, "Open board")
             : g.winner_seed != null ? h("span", { class: "meta" }, "Final")
-            : g.top_seed != null && g.bottom_seed != null && btn("Make board", () => makeBracketBoard(p.id, g.slot), "primary")))), foot));
+            : g.top_seed != null && g.bottom_seed != null && btn("Make board", () => makeBracketBoard(p.id, g.slot), "primary"))),
+          gs.filter(g => g.board_id).length, i + 1 === now) : null;
+      });
+      out.push(fold(p.name, `${countOf(games.length, "game")} · ${countOf(games.filter(g => g.board_id).length, "board")} made`, groups, foot));
     }
   } catch { /* brackets are hidden or unavailable: skip the folder */ }
   const bw = postWeeks.find(w => w.league === "College Football");
@@ -2162,13 +2178,23 @@ async function postseasonFolds(cid, postWeeks) {
     const fresh = refreshPlayoffField("College Football", bw.season);       // asks ESPN at most every 6 hours
     if (!games.length) { await fresh; games = await load() || []; }
     const made = new Map(bw.board_sets.flatMap(x => x.boards).filter(b => b.espn_event).map(b => [String(b.espn_event), b.id]));
+    // Grouped by calendar week (Monday to Sunday). The first week with a game still to play starts open.
+    const weekOf = t => { const d = t ? new Date(t) : new Date(8.64e15); if (!t) return "later";
+      d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+    const byWeek = new Map();
+    for (const g of games) { const k = weekOf(g.game_date); if (!byWeek.has(k)) byWeek.set(k, []); byWeek.get(k).push(g); }
+    const day = t => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+    const current = [...byWeek].find(([, gs]) => gs.some(g => !g.game_date || Date.parse(g.game_date) > Date.now() - 4 * 3600000))?.[0];
+    const groups = [...byWeek].map(([k, gs]) => {
+      const title = k === "later" ? "Date to be set" : day(gs[0].game_date) === day(gs[gs.length - 1].game_date) ? day(gs[0].game_date) : `${day(gs[0].game_date)} to ${day(gs[gs.length - 1].game_date)}`;
+      return group(title, gs.map(g => { const r = row(g.top_team && g.bottom_team ? `${g.top_team} vs ${g.bottom_team}` : "Teams to be decided", g.game_date,
+          made.has(g.espn_event) ? h("a", { class: "btn", href: "#/b/" + made.get(g.espn_event) }, "Open board")
+            : g.top_team && g.bottom_team && btn("Make board", () => makeBowlBoard(cid, bw.season, g.espn_event), "primary"));
+          r.title = g.name || ""; return r; }),
+        gs.filter(g => made.has(g.espn_event)).length, k === current);
+    });
     out.push(fold("Bowl Week", games.length ? `${countOf(games.length, "bowl game")} · ${countOf(games.filter(g => made.has(g.espn_event)).length, "board")} made` : "The bowl schedule isn't on ESPN yet",
-      games.length ? h("ul", { class: "list" }, games.map(g => h("li", {},
-        h("div", {}, h("b", {}, g.name || "Bowl game"),
-          h("div", { class: "meta" }, `${g.top_team && g.bottom_team ? `${g.top_team} vs ${g.bottom_team}` : "Teams to be decided"} · ${when(g.game_date)}`)),
-        made.has(g.espn_event) ? h("a", { class: "btn", href: "#/b/" + made.get(g.espn_event) }, "Open board")
-          : g.top_team && g.bottom_team && btn("Make board", () => makeBowlBoard(cid, bw.season, g.espn_event), "primary"))))
-        : h("p", { class: "meta" }, "Check back after the bowls are announced.")));
+      games.length ? groups : h("p", { class: "meta" }, "Check back after the bowls are announced.")));
   } catch { /* no bowl list: skip the folder */ }
   return out;
 }
