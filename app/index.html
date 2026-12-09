@@ -1271,8 +1271,8 @@ async function viewMore() {
    Anyone can send an issue. From a signed-in person about a community it goes to that community's admins.
    Payment issues, issues with no community and everything from the public form go to the Board Master.
    An admin can send an issue up to the Board Master; the Board Master can send one to a community. */
-// The Terms, Privacy and Refund pages sit beside the app at the site root
-const LEGAL_LINKS = () => [["../terms.html", "Terms"], ["../privacy.html", "Privacy"], ["../refunds.html", "Refunds"]].map(([href, t]) => h("a", { href }, t));
+// The Terms, Privacy and Refund pages sit in the app folder, beside this file
+const LEGAL_LINKS = () => [["terms.html", "Terms"], ["privacy.html", "Privacy"], ["refunds.html", "Refunds"]].map(([href, t]) => h("a", { href }, t));
 const ISSUE_CATS = [["board", "A board or my squares"], ["payment", "A payment or refund"], ["account", "My account or signing in"], ["other", "Something else"]];
 const issueCat = k => (ISSUE_CATS.find(c => c[0] === k) || ISSUE_CATS[3])[1];
 const isMaster = () => !!S.me?.is_owner || isSuper();
@@ -1740,7 +1740,7 @@ function planPicker({ cid = null, cname = "", league = "", need = "board", trans
       h("h3", {}, title), text && h("p", {}, text), sel,
       h("label", { class: "ack", style: "margin:0 0 10px" }, ackBox, h("span", {}, ackText)), box,
       h("p", { class: "fine" }, "Prices include the service fee. Plans run to the end of the time you've paid for. No refunds. ",
-        h("a", { href: "../refunds.html", target: "_blank", rel: "noopener" }, "Refund policy"), " · ", h("a", { href: "../terms.html", target: "_blank", rel: "noopener" }, "Terms")),
+        h("a", { href: "refunds.html", target: "_blank", rel: "noopener" }, "Refund policy"), " · ", h("a", { href: "terms.html", target: "_blank", rel: "noopener" }, "Terms")),
       h("div", { class: "mbtns" }, btn("Close", close))));
   document.body.append(scrim);
   document.addEventListener("keydown", onKey);
