@@ -287,6 +287,9 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .grow .meta{font-size:12px}
 .grow .btn{flex:none;padding:6px 12px;font-size:13px;min-height:0}
 .fold>p.meta{margin:0;padding:0 16px 12px}
+.fold>summary>div{min-width:0}
+.foldlink{flex:none;margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
+.fold>.gsub:last-child{margin-bottom:12px}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .seasonact{padding:0;margin:-8px 0 20px}
 .wcard{min-width:0;display:flex;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card);box-shadow:var(--card-edge)}
@@ -2139,8 +2142,9 @@ async function makeBowlBoard(cid, season, ev) {
 async function postseasonFolds(cid, postWeeks) {
   const out = [];
   const when = t => t ? new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Time to be set";
-  const fold = (title, meta, ...kids) => h("details", { class: "fold" },
-    h("summary", {}, h("div", {}, h("b", {}, title), h("div", { class: "meta" }, meta))), kids);
+  // side: a link shown on the folder's header, to the right of its name
+  const fold = (title, meta, side, ...kids) => h("details", { class: "fold" },
+    h("summary", {}, h("div", {}, h("b", {}, title), h("div", { class: "meta" }, meta)), side), kids);
   // One compact row per game: teams, date and time, and the button at the end
   const row = (teams, t, action) => h("div", { class: "grow" }, h("div", {}, h("b", {}, teams), h("div", { class: "meta" }, when(t))), action);
   // A group of rows that opens with a tap. made = how many of its games have a board.
@@ -2156,8 +2160,8 @@ async function postseasonFolds(cid, postWeeks) {
       const games = (p.pool_games || []).sort((a, b) => a.slot - b.slot), rounds = POOL_ROUNDS[p.kind] || ROUND_NAMES;
       const side = (seed, from) => { const t = (p.teams || []).find(x => x.seed === seed);
         return t ? `#${t.show ?? seed} ${t.name}` : from ? `Winner of game ${from}` : "To be decided"; };
-      const foot = h("div", { class: "actions" }, h("a", { class: "btn", href: "#/p/" + p.id }, "See the full bracket"));
-      if (!p.loaded_at) { out.push(fold(p.name, "Waiting for ESPN to post the bracket", h("p", { class: "meta" }, "Open the bracket and tap Load bracket from ESPN once it's posted."), foot)); continue; }
+      const full = h("a", { class: "foldlink", href: "#/p/" + p.id, onclick: e => e.stopPropagation() }, "See the full bracket");
+      if (!p.loaded_at) { out.push(fold(p.name, "Waiting for ESPN to post the bracket", full, h("p", { class: "meta" }, "Open the bracket and tap Load bracket from ESPN once it's posted."))); continue; }
       // Grouped by round. The round being played now starts open.
       const now = Math.min(...games.filter(g => g.winner_seed == null).map(g => g.round), 99);
       const groups = rounds.map((name, i) => {
@@ -2168,7 +2172,7 @@ async function postseasonFolds(cid, postWeeks) {
             : g.top_seed != null && g.bottom_seed != null && btn("Make board", () => makeBracketBoard(p.id, g.slot), "primary"))),
           gs.filter(g => g.board_id).length, i + 1 === now) : null;
       });
-      out.push(fold(p.name, `${countOf(games.length, "game")} · ${countOf(games.filter(g => g.board_id).length, "board")} made`, groups, foot));
+      out.push(fold(p.name, `${countOf(games.length, "game")} · ${countOf(games.filter(g => g.board_id).length, "board")} made`, full, groups));
     }
   } catch { /* brackets are hidden or unavailable: skip the folder */ }
   const bw = postWeeks.find(w => w.league === "College Football");
@@ -2194,7 +2198,7 @@ async function postseasonFolds(cid, postWeeks) {
         gs.filter(g => made.has(g.espn_event)).length, k === current);
     });
     out.push(fold("Bowl Week", games.length ? `${countOf(games.length, "bowl game")} · ${countOf(games.filter(g => made.has(g.espn_event)).length, "board")} made` : "The bowl schedule isn't on ESPN yet",
-      games.length ? groups : h("p", { class: "meta" }, "Check back after the bowls are announced.")));
+null, games.length ? groups : h("p", { class: "meta" }, "Check back after the bowls are announced.")));
   } catch { /* no bowl list: skip the folder */ }
   return out;
 }
