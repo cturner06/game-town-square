@@ -44,7 +44,7 @@ endobj
 endobj
 5 0 obj
 <<
-/Length 8345
+/Length 8762
 >>
 stream
 q
@@ -425,9 +425,33 @@ BT
 (Basketball\054 baseball\054 hockey\054 and soccer\072 pick the game date instead\056) Tj
 T*
 ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 206.5 Tm
+/F5+0 11.5 Tf
+13.8 TL
+(5) Tj
+T*
+ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 194 Tm
+1 0 0 1 78 206.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Postseason\072 make the Bowls week or an NFL playoff week with a Playoffs pass\054 and the playoff) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 190.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(bracket is made for you with a board for each first game\056) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 60 157 Tm
 /F5+0 15 Tf
 18 TL
 (Create a game day) Tj
@@ -435,7 +459,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 173.5 Tm
+1 0 0 1 64 136.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (1) Tj
@@ -443,7 +467,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 173.5 Tm
+1 0 0 1 78 136.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Open the week and tap New board set\056) Tj
@@ -451,7 +475,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 152.5 Tm
+1 0 0 1 64 115.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (2) Tj
@@ -459,7 +483,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 152.5 Tm
+1 0 0 1 78 115.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Pick the game day\056 Only dates inside that week are allowed\056 The name fills in\054 like Saturday Oct) Tj
@@ -467,7 +491,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 136.5 Tm
+1 0 0 1 78 99.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (10th\056) Tj
@@ -475,7 +499,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 115.5 Tm
+1 0 0 1 64 78.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (3) Tj
@@ -483,7 +507,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 115.5 Tm
+1 0 0 1 78 78.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (You can change the name if you want\056) Tj
@@ -2023,7 +2047,7 @@ endobj
 endobj
 28 0 obj
 <<
-/Length 9438
+/Length 9600
 >>
 stream
 q
@@ -2429,12 +2453,20 @@ BT
 1 0 0 1 78 280.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(Playoffs pass\072 \04426\05625 per sport\054 paid once\056 Playoff bracket and bowl pick\047em\056) Tj
+(Playoffs pass\072 \04426\05625 per sport\054 paid once\056 Playoff bracket\054 bowl pick\047em\054 and boards for playoff) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 264.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(games\056 Regular bowl games use your board plan\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 262 Tm
+1 0 0 1 64 246 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2442,7 +2474,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 259.5 Tm
+1 0 0 1 78 243.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Week and month plans stop on their own when that sport\047s regular season ends\056 Prices include) Tj
@@ -2450,7 +2482,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 243.5 Tm
+1 0 0 1 78 227.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (the service fee\056) Tj
@@ -2458,7 +2490,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 210 Tm
+1 0 0 1 60 194 Tm
 /F5+0 15 Tf
 18 TL
 (Pick a plan) Tj
@@ -2466,7 +2498,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 189.5 Tm
+1 0 0 1 64 173.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (1) Tj
@@ -2474,7 +2506,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 189.5 Tm
+1 0 0 1 78 173.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Open your community and go to the Plan tab\056 Only the community\047s creator can pay for it\056) Tj
@@ -2482,7 +2514,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 168.5 Tm
+1 0 0 1 64 152.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (2) Tj
@@ -2490,7 +2522,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 168.5 Tm
+1 0 0 1 78 152.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Tap Pick a plan\054 or Get a Playoffs pass\056) Tj
@@ -2498,7 +2530,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 147.5 Tm
+1 0 0 1 64 131.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (3) Tj
@@ -2506,7 +2538,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 147.5 Tm
+1 0 0 1 78 131.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Pick the sport if the plan asks for one\054 check the box to agree\054 and tap the plan\056) Tj
@@ -2514,7 +2546,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 126.5 Tm
+1 0 0 1 64 110.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (4) Tj
@@ -2522,7 +2554,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 126.5 Tm
+1 0 0 1 78 110.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Finish on Stripe\047s secure checkout\056 You come back to Plans and billing when it\047s done\056) Tj
@@ -2945,31 +2977,31 @@ xref
 0000000216 00000 n 
 0000000265 00000 n 
 0000000527 00000 n 
-0000008924 00000 n 
-0000009031 00000 n 
-0000009670 00000 n 
-0000009911 00000 n 
-0000021110 00000 n 
-0000021874 00000 n 
-0000022501 00000 n 
-0000022731 00000 n 
-0000036590 00000 n 
-0000037344 00000 n 
-0000037972 00000 n 
-0000038195 00000 n 
-0000051671 00000 n 
-0000052430 00000 n 
-0000053053 00000 n 
-0000053279 00000 n 
-0000067184 00000 n 
-0000067934 00000 n 
-0000068198 00000 n 
-0000077307 00000 n 
-0000077571 00000 n 
-0000086577 00000 n 
-0000086841 00000 n 
-0000096332 00000 n 
-0000096596 00000 n 
+0000009341 00000 n 
+0000009448 00000 n 
+0000010087 00000 n 
+0000010328 00000 n 
+0000021527 00000 n 
+0000022291 00000 n 
+0000022918 00000 n 
+0000023148 00000 n 
+0000037007 00000 n 
+0000037761 00000 n 
+0000038389 00000 n 
+0000038612 00000 n 
+0000052088 00000 n 
+0000052847 00000 n 
+0000053470 00000 n 
+0000053696 00000 n 
+0000067601 00000 n 
+0000068351 00000 n 
+0000068615 00000 n 
+0000077724 00000 n 
+0000077988 00000 n 
+0000086994 00000 n 
+0000087258 00000 n 
+0000096911 00000 n 
+0000097175 00000 n 
 trailer
 <<
 /Size 31
@@ -2977,5 +3009,5 @@ trailer
 /Info 1 0 R
 >>
 startxref
-103165
+103744
 %%EOF
