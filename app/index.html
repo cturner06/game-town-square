@@ -269,7 +269,7 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .btile span{font-size:12px;color:var(--muted)}
 .btile .fill{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .btile .fill i{display:block;height:5px;background:#F2B61D}
-.wcards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:20px}
+.wcards{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:20px}
 .fold{margin-bottom:20px;border-radius:18px;background:var(--card);box-shadow:var(--card-edge)}
 .fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
 .fold>summary::-webkit-details-marker{display:none}
@@ -285,6 +285,10 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .gsub[open]>summary::after{transform:rotate(-135deg)}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:14px;line-height:1.25}
 .grow .meta{font-size:12px}
+a.grow{color:var(--chalk);text-decoration:none}
+.grow>div{min-width:0}
+.gbox{border-radius:12px;background:var(--card);box-shadow:var(--card-edge)}
+.gbox>.grow:first-child{border-top:0}
 .grow .btn{flex:none;padding:6px 12px;font-size:13px;min-height:0}
 .fold>p.meta{margin:0;padding:0 16px 12px}
 .fold>summary>div{min-width:0}
@@ -292,19 +296,22 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .fold>.gsub:last-child{margin-bottom:12px}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .seasonact{padding:0;margin:-8px 0 20px}
-.wcard{min-width:0;display:flex;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card);box-shadow:var(--card-edge)}
-.wcard>a{flex-grow:1;display:flex;gap:14px;align-items:center;min-width:0;color:var(--chalk);text-decoration:none}
-.wtile{width:60px;height:60px;flex-shrink:0;border-radius:14px;background:var(--tile);color:#F2EEE9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
-.wtile small{font-size:11px;font-weight:700;color:#C9BFB4}
-.wtile b{font:800 32px/.9 var(--display)}
-.wtile b.sm{font-size:15px;line-height:1;padding:0 3px;max-width:100%;overflow:hidden}
-.winfo{min-width:0;flex-grow:1;display:flex;flex-direction:column;gap:3px}
+.wcard{min-width:0;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 10px;border-radius:12px;background:var(--card);box-shadow:var(--card-edge)}
+.wcard>a{flex-grow:1;display:flex;gap:10px;align-items:center;min-width:0;color:var(--chalk);text-decoration:none}
+.wtile{width:36px;height:36px;flex-shrink:0;border-radius:9px;background:var(--tile);color:#F2EEE9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
+.wtile small{font-size:8px;font-weight:700;color:#C9BFB4}
+.wtile b{font:800 19px/.9 var(--display)}
+.wtile b.sm{font-size:10px;line-height:1;padding:0 2px;max-width:100%;overflow:hidden}
+.winfo{min-width:0;flex-grow:1;display:flex;flex-direction:column;gap:1px}
 .winfo .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.winfo .t b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.winfo .m{font-size:13px;color:var(--chalk-dim)}
+.winfo .t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winfo .m{font-size:12px;color:var(--chalk-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winfo .chip{font-size:11px;padding:2px 7px}
 .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--chip-ink);white-space:nowrap}
 .chip.open{background:rgba(46,125,50,.18);color:var(--good-ink)}
-.wact{display:flex;flex-direction:column;gap:6px}
+.wact{display:flex;gap:4px}
+.wact .iconbtn.sm{width:30px;height:30px;border-radius:8px}
+.wact .iconbtn.sm svg{width:16px;height:16px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:min(520px,calc(100% - 28px));
   padding:6px;border-radius:20px;background:var(--nav);box-shadow:var(--nav-shadow);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .tabbar a{height:56px;border-radius:14px;color:var(--chalk-dim);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700}
@@ -2427,8 +2434,7 @@ async function viewCommunity(id, tab = "") {
           h("div", { class: "wtile" }, t.top && h("small", {}, t.top), h("b", { class: t.small ? "sm" : "" }, t.big)),
           h("div", { class: "winfo" },
             h("div", { class: "t" }, h("b", {}, title), h("span", { class: "chip " + st.cls }, st.text)),
-            h("div", { class: "m" }, title === w.label ? countOf(w.board_sets.length, "board set") : w.label),
-            h("div", { class: "m" }, countOf(boards, "board")))),
+            h("div", { class: "m" }, `${title === w.label ? countOf(w.board_sets.length, "board set") : w.label} · ${countOf(boards, "board")}`))),
         h("div", { class: "wact" },
           iconBtn("edit", `Edit ${w.label}`, () => editWeek(w), "sm"),
           !folded(w) ? iconBtn("archive", `Archive ${w.label}`, () => setArchived([w], true, `${w.label} archived.`), "sm")
@@ -2440,7 +2446,7 @@ async function viewCommunity(id, tab = "") {
     // one folder per season that opens with a tap.
     const post = rest.filter(onTop), postAll = weeks.filter(onTop);
     const pfolds = postAll.length ? await postseasonFolds(id, postAll) : [];
-    if (post.length || pfolds.length) body.push(h("p", { class: "seclbl" }, "Postseason"), post.length && h("div", { class: "wcards" }, post.map(card)), ...pfolds);
+    if (post.length || pfolds.length) body.push(h("p", { class: "seclbl" }, "Postseason"), post.length > 0 && h("div", { class: "wcards" }, post.map(card)), ...pfolds);
     const groups = new Map();
     for (const w of rest) {
       if (onTop(w)) continue;
@@ -2463,9 +2469,9 @@ async function viewCommunity(id, tab = "") {
           h("summary", {}, h("div", {}, h("b", {}, foldTitle(k, arch, all)),
             h("div", { class: "meta" }, `${countOf(arch.length, "week")} · ${countOf(nb, "board")}`))),
           h("div", { class: "wcards" }, arch.map(card)),
-          (open.length || back.length) && h("div", { class: "actions" },
-            open.length && archiveAll("Archive whole season"),
-            back.length && btn("Bring season back", () => setArchived(back, false, `${name} is back on the list.`)))));
+          (open.length + back.length > 0) && h("div", { class: "actions" },
+            open.length > 0 && archiveAll("Archive whole season"),
+            back.length > 0 && btn("Bring season back", () => setArchived(back, false, `${name} is back on the list.`)))));
       } else if (vis.length) body.push(h("div", { class: "actions seasonact" }, archiveAll("Archive season")));
     }
   }
@@ -2622,10 +2628,9 @@ async function viewWeek(id) {
   const shown = mg ? sets : sets.filter(x => x.boards.length);
   const tile = b => {
     const n = filled(b);
-    return h("a", { class: "btile", href: "#/b/" + b.id },
-      h("b", {}, boardName(b)),
-      h("div", { class: "fill" }, h("i", { style: `width:${b.locked ? 100 : n}%` })),
-      h("span", {}, b.final ? "Final" : b.locked ? "Locked" : `${n} of 100 filled`));
+    return h("a", { class: "grow", href: "#/b/" + b.id },
+      h("div", {}, h("b", {}, boardName(b)), h("div", { class: "meta" }, b.final ? "Final" : b.locked ? "Locked" : `${n} of 100 filled`)),
+      h("span", { class: "btn" }, "Open board"));
   };
   render(
     mg && h("div", { class: "crumbs" }, h("a", { href: "#/c/" + w.community_id }, w.communities?.name || "Community")),
@@ -2644,7 +2649,7 @@ async function viewWeek(id) {
             mg && h("div", { class: "actions" },
               btn("Rename", () => renameSet(x)), btn("Delete", () => deleteSet(x), "danger"))),
           x.boards.length
-            ? h("div", { class: "btiles" }, x.boards.map(tile))
+            ? h("div", { class: "gbox" }, x.boards.map(tile))
             : h("p", { class: "empty", style: "margin:0" }, "No boards yet."),
           mg && h("div", { class: "actions", style: "margin-top:10px" },
             btn("Add board", () => addBoard({ ...x, weeks: w }, x.boards.length), x.boards.length ? "" : "primary"))))
