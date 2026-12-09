@@ -519,6 +519,7 @@ main.wide{max-width:1400px}
 .lookname > div{min-width:0}
 .panel.lookname{padding:12px 14px;margin:0 0 6px;border-bottom:0}
 .lookname .linkbtn{white-space:nowrap}
+.lookacts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;flex:none;max-width:60%}
 .lookrow{flex-wrap:nowrap !important}
 .bigprev{position:relative;flex-shrink:0;width:96px;height:96px;border:2px solid #1D1D1D;background:#fff;color:#1D1D1D;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}
 .bigprev .nm{font-size:20px;line-height:1.05;text-align:center;overflow-wrap:anywhere}
@@ -1199,6 +1200,43 @@ async function editName(required = false, who = S.me) {
     if (!saved.length) return toast("That name couldn't be changed. Only the Board Master can edit the Board Master.", true);
     await loadMe(); route(); toast("Name saved");
   } catch (e) { toast(e.message, true); }
+}
+
+// My profile: change the sign-in email. Both steps ask for the current password first.
+async function checkPassword(pw) {
+  const { error } = await sb.auth.signInWithPassword({ email: S.me.email, password: pw });
+  if (error) toast("That isn't your current password.", true);
+  return !error;
+}
+async function changeEmail() {
+  const v = await modal({ title: "Change email", text: `Your sign-in email is ${S.me.email}. We'll send a confirmation link. Your email changes after you open it.`,
+    fields: [
+      { name: "email", label: "New email", type: "email", required: true, maxlength: 120, autocomplete: "email" },
+      { name: "pw", label: "Current password", type: "password", required: true, autocomplete: "current-password" }
+    ], ok: "Send link" });
+  if (!v) return;
+  const email = v.email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Enter a valid email address.", true);
+  if (email === String(S.me.email || "").toLowerCase()) return toast("That's already your email.", true);
+  if (!await checkPassword(v.pw)) return;
+  const { data, error } = await sb.auth.updateUser({ email }, { emailRedirectTo: link("#/") });
+  if (error) return toast(/already|registered|exists/i.test(error.message) ? "Another login already uses that email." : error.message, true);
+  if (String(data?.user?.email || "").toLowerCase() === email) { await loadMe(); route(); return toast("Email changed"); }
+  toast(`Confirmation link sent to ${email}. Your email changes after you open it.`);
+}
+async function changePassword() {
+  const v = await modal({ title: "Change password", text: "Use 6 or more characters.",
+    fields: [
+      { name: "old", label: "Current password", type: "password", required: true, autocomplete: "current-password" },
+      { name: "pw", label: "New password", type: "password", required: true, autocomplete: "new-password" },
+      { name: "pw2", label: "New password again", type: "password", required: true, autocomplete: "new-password" }
+    ], ok: "Save password" });
+  if (!v) return;
+  if (String(v.pw).length < 6) return toast("Use a password of 6 or more characters.", true);
+  if (v.pw !== v.pw2) return toast("The two new passwords don't match.", true);
+  if (!await checkPassword(v.old)) return;
+  const { error } = await sb.auth.updateUser({ password: v.pw });
+  toast(error ? error.message : "Password changed", !!error);
 }
 
 async function signOut() { await sb.auth.signOut(); await loadMe(); go("#/login"); }
@@ -4611,7 +4649,10 @@ async function viewProfile() {
     h("h1", {}, other ? `${displayName(P)}'s profile` : "My profile"),
     other && h("p", { class: "practice", style: "margin:0 0 10px" }, h("b", {}, "Editing someone else's profile. "), h("span", {}, "Changes save to their account.")),
     h("div", { class: "panel lookname" }, h("div", {}, h("b", {}, displayName(P)), h("div", { class: "meta" }, P.email || "")),
-      h("button", { type: "button", class: "linkbtn", onclick: () => editName(false, P) }, "Change name")),
+      h("div", { class: "lookacts" },
+        h("button", { type: "button", class: "linkbtn", onclick: () => editName(false, P) }, "Change name"),
+        !other && h("button", { type: "button", class: "linkbtn", onclick: changeEmail }, "Change email"),
+        !other && h("button", { type: "button", class: "linkbtn", onclick: changePassword }, "Change password"))),
     h("h2", {}, "Default square positions"),
     h("p", { class: "meta" }, "Your squares fill in on every new board in that league, in the font you pick. Tap the little square to add a photo."),
     pickC && h("div", { class: "actions" }, pickC),
