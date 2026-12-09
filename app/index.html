@@ -293,7 +293,9 @@ a.grow{color:var(--chalk);text-decoration:none}
 .fold>p.meta{margin:0;padding:0 16px 12px}
 .fold>summary>div{min-width:0}
 .foldlink{flex:none;margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
-.fold>.gsub:last-child{margin-bottom:12px}
+.fold>.gsub:last-child{margin-bottom:0}
+.fold[open]{padding-bottom:18px}
+.fold[open]>.wcards,.fold[open]>.list,.fold[open]>.actions,.fold[open]>p.meta{margin-bottom:-8px}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .seasonact{padding:0;margin:-8px 0 20px}
 .wcard{min-width:0;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 10px;border-radius:12px;background:var(--card);box-shadow:var(--card-edge)}
