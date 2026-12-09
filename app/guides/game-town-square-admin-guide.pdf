@@ -1426,7 +1426,7 @@ endobj
 endobj
 26 0 obj
 <<
-/Length 9579
+/Length 9667
 >>
 stream
 q
@@ -1680,15 +1680,15 @@ BT
 1 0 0 1 60 513 Tm
 /F5+0 15 Tf
 18 TL
-(Save a square for someone) Tj
+(Issues from players) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 492.5 Tm
-/F5+0 11.5 Tf
-13.8 TL
-(1) Tj
+1 0 0 1 64 495 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
 T*
 ET
 0.113725 0.113725 0.113725 rg
@@ -1696,12 +1696,116 @@ BT
 1 0 0 1 78 492.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
+(The flag button at the top of your community opens Issues\056 A red number shows how many are) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 476.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(open\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 458 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 455.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Type a reply and tap Save reply\056 The sender sees it on their Report an issue page\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 437 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 434.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Mark done closes an issue\056 Reopen brings it back\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 416 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 413.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Send to Board Master passes an issue up when you can\047t settle it\056 After that you can read it but) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 397.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(not change it\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 379 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 376.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Payment and refund issues skip you and go straight to the Board Master\056) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 60 343 Tm
+/F5+0 15 Tf
+18 TL
+(Save a square for someone) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 322.5 Tm
+/F5+0 11.5 Tf
+13.8 TL
+(1) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 322.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
 (Open the community and go to the Players tab\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 471.5 Tm
+1 0 0 1 64 301.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (2) Tj
@@ -1709,7 +1813,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 471.5 Tm
+1 0 0 1 78 301.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Under Saved squares\054 tap Add saved square\056) Tj
@@ -1717,7 +1821,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 450.5 Tm
+1 0 0 1 64 280.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (3) Tj
@@ -1725,7 +1829,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 450.5 Tm
+1 0 0 1 78 280.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Pick the league\054 enter the square number \0501 to 100\051\054 and the name that shows in it\056) Tj
@@ -1733,7 +1837,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 429.5 Tm
+1 0 0 1 64 259.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (4) Tj
@@ -1741,7 +1845,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 429.5 Tm
+1 0 0 1 78 259.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Tap Save square\056 They don\047t need a login\056 Their name fills in on every new board in that league\056) Tj
@@ -1749,7 +1853,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 396 Tm
+1 0 0 1 60 226 Tm
 /F5+0 15 Tf
 18 TL
 (Saved squares\072 good to know) Tj
@@ -1757,114 +1861,10 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 378 Tm
+1 0 0 1 64 208 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 375.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(Only new boards fill in\056 Boards already made don\047t change\056) Tj
-T*
-ET
-0.168627 0.129412 0.105882 rg
-BT
-1 0 0 1 64 357 Tm
-/F4+0 9 Tf
-10.8 TL
-(\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 354.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(Nobody else can pick a saved square\054 even if the person has no login\056) Tj
-T*
-ET
-0.168627 0.129412 0.105882 rg
-BT
-1 0 0 1 64 336 Tm
-/F4+0 9 Tf
-10.8 TL
-(\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 333.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(If they make a login later\054 pick their name in the box next to the square\056 Then they manage it) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 317.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(from My profile\056) Tj
-T*
-ET
-0.168627 0.129412 0.105882 rg
-BT
-1 0 0 1 64 299 Tm
-/F4+0 9 Tf
-10.8 TL
-(\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 296.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(Each league allows up to 30 saved squares per board\056 Admins and higher can tap Change limit\056) Tj
-T*
-ET
-0.168627 0.129412 0.105882 rg
-BT
-1 0 0 1 64 278 Tm
-/F4+0 9 Tf
-10.8 TL
-(\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 275.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(To stop saving a square\054 tap Remove next to it\056) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 60 242 Tm
-/F5+0 15 Tf
-18 TL
-(Locking) Tj
-T*
-ET
-0.168627 0.129412 0.105882 rg
-BT
-1 0 0 1 64 224 Tm
-/F4+0 9 Tf
-10.8 TL
-(\001) Tj
-T*
-ET
-0.113725 0.113725 0.113725 rg
-BT
-1 0 0 1 78 221.5 Tm
-/F4+0 11.5 Tf
-13.8 TL
-(When the game is found on ESPN\054 its kickoff time is saved\056 The board locks itself 15 minutes) Tj
 T*
 ET
 0.113725 0.113725 0.113725 rg
@@ -1872,7 +1872,7 @@ BT
 1 0 0 1 78 205.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(before kickoff\056) Tj
+(Only new boards fill in\056 Boards already made don\047t change\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
@@ -1888,7 +1888,7 @@ BT
 1 0 0 1 78 184.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(At lock\054 blank numbers are drawn and empty squares are marked Plug\056) Tj
+(Nobody else can pick a saved square\054 even if the person has no login\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
@@ -1904,7 +1904,7 @@ BT
 1 0 0 1 78 163.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(To lock early\072 menu button\054 then Lock board\056 Lock open boards locks every open board in that) Tj
+(If they make a login later\054 pick their name in the box next to the square\056 Then they manage it) Tj
 T*
 ET
 0.113725 0.113725 0.113725 rg
@@ -1912,7 +1912,7 @@ BT
 1 0 0 1 78 147.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(game day or week\056) Tj
+(from My profile\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
@@ -1928,15 +1928,23 @@ BT
 1 0 0 1 78 126.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(Locked boards can\047t be edited or deleted\056 Only the Board Master can unlock\054 or a Commissioner) Tj
+(Each league allows up to 30 saved squares per board\056 Admins and higher can tap Change limit\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 108 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
 T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 110.5 Tm
+1 0 0 1 78 105.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(when the Board Master allows it\056) Tj
+(To stop saving a square\054 tap Remove next to it\056) Tj
 T*
 ET
 0.94902 0.933333 0.913725 rg
@@ -1999,7 +2007,7 @@ endobj
 endobj
 28 0 obj
 <<
-/Length 7804
+/Length 9290
 >>
 stream
 q
@@ -2173,7 +2181,7 @@ BT
 1 0 0 1 60 646 Tm
 /F5+0 15 Tf
 18 TL
-(Scores) Tj
+(Locking) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
@@ -2189,12 +2197,20 @@ BT
 1 0 0 1 78 625.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
-(Scores pull from ESPN on their own when the team names match ESPN\056) Tj
+(When the game is found on ESPN\054 its kickoff time is saved\056 The board locks itself 15 minutes) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 609.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(before kickoff\056) Tj
 T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 607 Tm
+1 0 0 1 64 591 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2202,7 +2218,95 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 604.5 Tm
+1 0 0 1 78 588.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(At lock\054 blank numbers are drawn and empty squares are marked Plug\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 570 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 567.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(To lock early\072 menu button\054 then Lock board\056 Lock open boards locks every open board in that) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 551.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(game day or week\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 533 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 530.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Locked boards can\047t be edited or deleted\056 Only the Board Master can unlock\054 or a Commissioner) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 514.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(when the Board Master allows it\056) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 60 481 Tm
+/F5+0 15 Tf
+18 TL
+(Scores) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 463 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 460.5 Tm
+/F4+0 11.5 Tf
+13.8 TL
+(Scores pull from ESPN on their own when the team names match ESPN\056) Tj
+T*
+ET
+0.168627 0.129412 0.105882 rg
+BT
+1 0 0 1 64 442 Tm
+/F4+0 9 Tf
+10.8 TL
+(\001) Tj
+T*
+ET
+0.113725 0.113725 0.113725 rg
+BT
+1 0 0 1 78 439.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (To type scores\054 use the menu button and choose Scores\056) Tj
@@ -2210,7 +2314,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 571 Tm
+1 0 0 1 60 406 Tm
 /F5+0 15 Tf
 18 TL
 (The board menu) Tj
@@ -2218,7 +2322,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 553 Tm
+1 0 0 1 64 388 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2226,7 +2330,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 550.5 Tm
+1 0 0 1 78 385.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Save image\054 Share image\054 Copy link\056) Tj
@@ -2234,7 +2338,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 532 Tm
+1 0 0 1 64 367 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2242,7 +2346,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 529.5 Tm
+1 0 0 1 78 364.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Scores\054 Edit details\054 Lock board\054 Move board\054 Move up and Move down\054 Helpers\056) Tj
@@ -2250,7 +2354,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 511 Tm
+1 0 0 1 64 346 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2258,7 +2362,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 508.5 Tm
+1 0 0 1 78 343.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (The game day\047s buttons\072 Add board\054 Lock open boards\054 Copy set link\054 Rename set\054 Move to) Tj
@@ -2266,7 +2370,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 492.5 Tm
+1 0 0 1 78 327.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (week\056) Tj
@@ -2274,7 +2378,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 474 Tm
+1 0 0 1 64 309 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2282,7 +2386,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 471.5 Tm
+1 0 0 1 78 306.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Delete board\054 at the bottom\056 Open boards only\056) Tj
@@ -2290,7 +2394,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 438 Tm
+1 0 0 1 60 273 Tm
 /F5+0 15 Tf
 18 TL
 (Share with players) Tj
@@ -2298,7 +2402,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 420 Tm
+1 0 0 1 64 255 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2306,7 +2410,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 417.5 Tm
+1 0 0 1 78 252.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Copy week link sends the whole week\056) Tj
@@ -2314,7 +2418,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 399 Tm
+1 0 0 1 64 234 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2322,7 +2426,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 396.5 Tm
+1 0 0 1 78 231.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Copy set link sends one game day\056) Tj
@@ -2330,7 +2434,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 378 Tm
+1 0 0 1 64 213 Tm
 /F4+0 9 Tf
 10.8 TL
 (\001) Tj
@@ -2338,7 +2442,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 375.5 Tm
+1 0 0 1 78 210.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Copy link in a board\047s menu sends one board\056) Tj
@@ -2346,7 +2450,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 60 342 Tm
+1 0 0 1 60 177 Tm
 /F5+0 15 Tf
 18 TL
 (Start your own community) Tj
@@ -2354,7 +2458,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 321.5 Tm
+1 0 0 1 64 156.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (1) Tj
@@ -2362,7 +2466,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 321.5 Tm
+1 0 0 1 78 156.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Ask a Commissioner for a creator invite link\056 It works once\056) Tj
@@ -2370,7 +2474,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 300.5 Tm
+1 0 0 1 64 135.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (2) Tj
@@ -2378,7 +2482,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 300.5 Tm
+1 0 0 1 78 135.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Open it\054 then create a login or sign in\056) Tj
@@ -2386,7 +2490,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 279.5 Tm
+1 0 0 1 64 114.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (3) Tj
@@ -2394,7 +2498,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 279.5 Tm
+1 0 0 1 78 114.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (Name your community and tap Create community\056 You\047re its creator\056) Tj
@@ -2402,7 +2506,7 @@ T*
 ET
 0.168627 0.129412 0.105882 rg
 BT
-1 0 0 1 64 258.5 Tm
+1 0 0 1 64 93.5 Tm
 /F5+0 11.5 Tf
 13.8 TL
 (4) Tj
@@ -2410,7 +2514,7 @@ T*
 ET
 0.113725 0.113725 0.113725 rg
 BT
-1 0 0 1 78 258.5 Tm
+1 0 0 1 78 93.5 Tm
 /F4+0 11.5 Tf
 13.8 TL
 (It starts on the free package\072 one board a month for your first 3 months\056) Tj
@@ -3070,10 +3174,10 @@ xref
 0000066953 00000 n 
 0000076744 00000 n 
 0000077008 00000 n 
-0000086640 00000 n 
-0000086904 00000 n 
-0000094761 00000 n 
-0000095025 00000 n 
+0000086728 00000 n 
+0000086992 00000 n 
+0000096335 00000 n 
+0000096599 00000 n 
 trailer
 <<
 /Size 31
@@ -3081,5 +3185,5 @@ trailer
 /Info 1 0 R
 >>
 startxref
-105131
+106705
 %%EOF
