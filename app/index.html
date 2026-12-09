@@ -270,6 +270,12 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .btile .fill{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .btile .fill i{display:block;height:5px;background:#F2B61D}
 .wcards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:20px}
+.fold{margin-bottom:20px;border-radius:18px;background:var(--card);box-shadow:var(--card-edge)}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold>.wcards,.fold>.list{margin:0;padding:0 10px 10px}
 .wcard{min-width:0;display:flex;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card);box-shadow:var(--card-edge)}
 .wcard>a{flex-grow:1;display:flex;gap:14px;align-items:center;min-width:0;color:var(--chalk);text-decoration:none}
 .wtile{width:60px;height:60px;flex-shrink:0;border-radius:14px;background:var(--tile);color:#F2EEE9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
@@ -988,7 +994,7 @@ addEventListener("hashchange", route);
 /* ---------- Help ----------
    Each role sees its own guide plus every guide below it. The owner and Super admins see all of them.
    The same text is in the PDF guides (app/guides/), so the two always match. */
-const GUIDES = [{"id": "player", "title": "Player Guide", "who": "For anyone who plays on a board", "intro": "Game Town Square runs squares boards for games. Boards use points, not money.", "sections": [{"h": "Get a membership", "k": "steps", "items": ["Get an invite link or a one-time code from the community's admin.", "Invite link: open it, then create a login or sign in. You're added to the community and taken to set up your squares.", "One-time code: sign in, tap the menu button (three lines) on the home screen, choose Use an access code, and enter it. It works once.", "No link or code? Sign in and type in the Find a community box at the top of the home screen. Tap Ask to join. The admins have 7 days to answer, and you'll see their answer on your home screen.", "Membership is free. It lets you see the community's boards and save your squares."]}, {"h": "Open a board", "k": "p", "items": ["The person running the board sends you a link. It can open one board, a game day, or a whole week.", "You don't need a login to look at a board."]}, {"h": "Read the board", "k": "list", "items": ["The top team runs across the top. The side team runs down the left side.", "Each square has a number from 1 to 100 in the corner and the owner's name.", "When the board locks, the numbers 0 to 9 are drawn across the top and down the side.", "The right column shows the points paid for each quarter and the final."]}, {"h": "How a square wins", "k": "steps", "items": ["At the end of each quarter, take the last digit of each team's score.", "Find the top team's digit across the top and the side team's digit down the side.", "The square where they meet wins that quarter's points.", "Some boards win both ways. Under the points per square it says Wins both ways. Then the flipped square wins too: with 14 to 29, the 4-across/9-down square and the 9-across/4-down square both win the quarter's points.", "Men's college basketball pays Half and Final only."]}, {"h": "Get a square", "k": "list", "items": ["Ask the person running the board. They put your name in the square.", "Want the same square every week? Ask the admin to save it for you. It fills in on every new board in that league, no login needed.", "The board locks 15 minutes before kickoff. After that, names and numbers can't change.", "Squares nobody took at lock time are marked Plug."]}, {"h": "Scores", "k": "list", "items": ["Scores update on their own from ESPN during the game. A Live tag shows while the game is on.", "If the score looks behind, tap the menu button (three lines) and choose Update score."]}, {"h": "Save or share the board", "k": "steps", "items": ["Tap the menu button (three lines) next to the board.", "Choose Save image, Share image, or Copy link."]}]}, {"id": "helper", "title": "Helper Guide", "who": "For people helping on one board", "intro": "A helper fills in one board for the admin. You can't change any other board.", "sections": [{"h": "Get set up", "k": "steps", "items": ["Create a login on Game Town Square.", "Send the admin the email you used. They add you as a helper on their board.", "Sign in and open the board link they send you."]}, {"h": "Fill in names", "k": "steps", "items": ["Tap a square.", "Type the person's name and tap Save name.", "To clear a square, erase the name and tap Save name."]}, {"h": "Draw numbers", "k": "list", "items": ["Tap a number box across the top or down the side and enter 0 to 9.", "Or leave them blank. Numbers are drawn on their own when the board locks."]}, {"h": "Scores", "k": "list", "items": ["Tap the menu button (three lines) and choose Scores.", "Type each team's score, or choose Pull from ESPN.", "Typing scores turns ESPN off for that board until you pull from ESPN again."]}, {"h": "Lock the board", "k": "list", "items": ["Tap the menu button and choose Lock board. Locking draws any blank numbers.", "If you don't lock it, the board locks itself 15 minutes before kickoff.", "After it locks, nothing can change. Only the Board Master can unlock it, or a Commissioner when the Board Master allows it."]}, {"h": "What helpers can't do", "k": "list", "items": ["Change board details like teams, colors, or points.", "Move or delete the board.", "Touch any other board."]}]}, {"id": "admin", "title": "Community Admin Guide", "who": "For people who run a community", "intro": "Community admins set up the weeks, game days, and boards for their community.", "sections": [{"h": "Get access", "k": "steps", "items": ["Create a login on Game Town Square.", "On the home screen, tap the menu button (three lines) and choose Request admin access.", "Pick the community and add a note about who you are.", "A Commissioner approves it. The next time you open the app, a message shows what you can now do."]}, {"h": "How it's organized", "k": "p", "items": ["Community, then game week, then game day, then board.", "A game day holds the boards for one date, like Saturday Oct 10th."]}, {"h": "Create a game week", "k": "steps", "items": ["Open your community and tap the + button.", "Pick the league and season.", "College Football and NFL: pick the week from the list. The weeks match ESPN, and the week page shows its dates.", "Basketball, baseball, hockey, and soccer: pick the game date instead."]}, {"h": "Create a game day", "k": "steps", "items": ["Open the week and tap New board set.", "Pick the game day. Only dates inside that week are allowed. The name fills in, like Saturday Oct 10th.", "You can change the name if you want."]}, {"h": "Add a board", "k": "steps", "items": ["On the week page, tap Add board under the game day. On a board, you can also use the menu button and choose Add board.", "Enter the sport, the top team, the side team, and their colors.", "Enter the kickoff line, points per square, the points for each quarter and the final, and the bottom note.", "Pick How it wins: Straight, or Both ways. On a both-ways board the flipped square also wins the quarter's points."]}, {"h": "Fill names and numbers", "k": "list", "items": ["Tap a square to enter or clear a name.", "Tap a number box to enter a drawn number, 0 to 9.", "You can add helpers to fill in a board for you: menu button, then Helpers, then Add helper. They need a login first."]}, {"h": "Join requests", "k": "list", "items": ["When someone asks to join your community, the menu button on your home screen shows a red count. Open it and choose Join requests, or check the Players tab.", "Each request shows their name, their note, and when it runs out.", "Tap Approve or Deny. Any one admin's answer settles it for everyone.", "Requests run out after 7 days with no answer. They can ask again."]}, {"h": "Save a square for someone", "k": "steps", "items": ["Open the community and go to the Players tab.", "Under Saved squares, tap Add saved square.", "Pick the league, enter the square number (1 to 100), and the name that shows in it.", "Tap Save square. They don't need a login. Their name fills in on every new board in that league."]}, {"h": "Saved squares: good to know", "k": "list", "items": ["Only new boards fill in. Boards already made don't change.", "Nobody else can pick a saved square, even if the person has no login.", "If they make a login later, pick their name in the box next to the square. Then they manage it from My profile.", "Each league allows up to 30 saved squares per board. Admins and higher can tap Change limit.", "To stop saving a square, tap Remove next to it."]}, {"h": "Locking", "k": "list", "items": ["When the game is found on ESPN, its kickoff time is saved. The board locks itself 15 minutes before kickoff.", "At lock, blank numbers are drawn and empty squares are marked Plug.", "To lock early: menu button, then Lock board. Lock open boards locks every open board in that game day or week.", "Locked boards can't be edited or deleted. Only the Board Master can unlock, or a Commissioner when the Board Master allows it."]}, {"h": "Scores", "k": "list", "items": ["Scores pull from ESPN on their own when the team names match ESPN.", "To type scores, use the menu button and choose Scores."]}, {"h": "The board menu", "k": "list", "items": ["Save image, Share image, Copy link.", "Scores, Edit details, Lock board, Move board, Move up and Move down, Helpers.", "The game day's buttons: Add board, Lock open boards, Copy set link, Rename set, Move to week.", "Delete board, at the bottom. Open boards only."]}, {"h": "Share with players", "k": "list", "items": ["Copy week link sends the whole week.", "Copy set link sends one game day.", "Copy link in a board's menu sends one board."]}, {"h": "Start your own community", "k": "steps", "items": ["Ask a Commissioner for a creator invite link. It works once.", "Open it, then create a login or sign in.", "Name your community and tap Create community. You're its creator.", "It starts on the free package: one board a month for your first 3 months."]}, {"h": "Plans and prices", "k": "list", "items": ["Single board: $5.50, paid once. One board in one community.", "Unlimited week: $10.75 a week. Unlimited boards for one sport in one community.", "Unlimited month: $31.50, billed on the 1st. Unlimited boards for one sport in one community. Start after the 15th and the first month is half price.", "Unlimited communities: $52.25, billed on the 1st. Every sport in every community you create, and you can start new ones without an invite. Half price the first month if you start after the 15th.", "Playoffs pass: $26.25 per sport, paid once. Playoff bracket and bowl pick'em.", "Week and month plans stop on their own when that sport's regular season ends. Prices include the service fee."]}, {"h": "Pick a plan", "k": "steps", "items": ["Open your community and go to the Plan tab. Only the community's creator can pay for it.", "Tap Pick a plan, or Get a Playoffs pass.", "Pick the sport if the plan asks for one, check the box to agree, and tap the plan.", "Finish on Stripe's secure checkout. You come back to Plans and billing when it's done."]}, {"h": "Manage billing", "k": "list", "items": ["Tap your name in the top right corner and choose Plans and billing.", "Tap Manage billing to update your card, see receipts, or cancel.", "Canceled plans run to the end of the time you've paid for. There are no refunds.", "If a payment fails, update your card in Manage billing. If the plan lapses, the community goes read-only until it's paid."]}, {"h": "Hand off a community", "k": "steps", "items": ["On the Plan tab, tap Hand off and say who it's for. You get a one-time link to send them.", "They open the link, sign in or create a login, then pick a plan and pay. The community moves to them once checkout is done.", "Your plan for it runs to the end of your paid time, with no refund."]}]}, {"id": "commissioner", "title": "Commissioner Guide", "who": "For Commissioners", "intro": "Commissioners run every community and approve new admins. Everything in the Community Admin Guide applies to you too.", "sections": [{"h": "What you can do", "k": "list", "items": ["Run weeks, game days, and boards in every community.", "Approve or deny admin requests.", "Create new communities.", "Add and remove community admins.", "Change names, numbers, and details on locked boards. The board stays locked.", "Unlock boards when the Board Master turns that on.", "Free Total Access: every plan and add-on is included, like unlimited communities and Playoffs (playoff bracket and bowl pick'em), plus anything added later."]}, {"h": "Approve admin requests", "k": "steps", "items": ["When someone asks to run a community, the menu button on your home screen shows a red count. Open it and choose Admin requests.", "Each request shows who's asking, which community, and their note.", "Tap Approve or Deny. Approved admins get a message the next time they open the app."]}, {"h": "Create a community", "k": "steps", "items": ["On the home screen, tap the menu button and choose New community.", "Enter the name. You're added as its admin."]}, {"h": "Manage admins", "k": "steps", "items": ["Open the community and go to the Admins tab.", "Tap Add admin and enter their login email. They need a login first.", "Tap Remove to take someone off. You can't remove other Commissioners."]}, {"h": "Fix a locked board", "k": "list", "items": ["Open the board. Tap a square or number box to fix it, the same as an open board.", "To change teams, colors, or points, tap the menu button and choose Edit details.", "The board stays locked the whole time. Players can't change anything."]}, {"h": "Unlock a board", "k": "list", "items": ["This only works after the Board Master turns on Commissioner unlock.", "Open the board, tap the menu button, and choose Unlock. You'll enter your password again.", "The board shows that you unlocked it."]}, {"h": "What you can't do", "k": "list", "items": ["Delete communities.", "Delete locked boards.", "Remove other Commissioners."]}]}];
+const GUIDES = [{"id": "player", "title": "Player Guide", "who": "For anyone who plays on a board", "intro": "Game Town Square runs squares boards for games. Boards use points, not money.", "sections": [{"h": "Get a membership", "k": "steps", "items": ["Get an invite link or a one-time code from the community's admin.", "Invite link: open it, then create a login or sign in. You're added to the community and taken to set up your squares.", "One-time code: sign in, tap the menu button (three lines) on the home screen, choose Use an access code, and enter it. It works once.", "No link or code? Sign in and type in the Find a community box at the top of the home screen. Tap Ask to join. The admins have 7 days to answer, and you'll see their answer on your home screen.", "Membership is free. It lets you see the community's boards and save your squares."]}, {"h": "Open a board", "k": "p", "items": ["The person running the board sends you a link. It can open one board, a game day, or a whole week.", "You don't need a login to look at a board."]}, {"h": "Read the board", "k": "list", "items": ["The top team runs across the top. The side team runs down the left side.", "Each square has a number from 1 to 100 in the corner and the owner's name.", "When the board locks, the numbers 0 to 9 are drawn across the top and down the side.", "The right column shows the points paid for each quarter and the final."]}, {"h": "How a square wins", "k": "steps", "items": ["At the end of each quarter, take the last digit of each team's score.", "Find the top team's digit across the top and the side team's digit down the side.", "The square where they meet wins that quarter's points.", "Some boards win both ways. Under the points per square it says Wins both ways. Then the flipped square wins too: with 14 to 29, the 4-across/9-down square and the 9-across/4-down square both win the quarter's points.", "Men's college basketball pays Half and Final only."]}, {"h": "Get a square", "k": "list", "items": ["Ask the person running the board. They put your name in the square.", "Want the same square every week? Ask the admin to save it for you. It fills in on every new board in that league, no login needed.", "The board locks 15 minutes before kickoff. After that, names and numbers can't change.", "Squares nobody took at lock time are marked Plug."]}, {"h": "Scores", "k": "list", "items": ["Scores update on their own from ESPN during the game. A Live tag shows while the game is on.", "If the score looks behind, tap the menu button (three lines) and choose Update score."]}, {"h": "Save or share the board", "k": "steps", "items": ["Tap the menu button (three lines) next to the board.", "Choose Save image, Share image, or Copy link."]}]}, {"id": "helper", "title": "Helper Guide", "who": "For people helping on one board", "intro": "A helper fills in one board for the admin. You can't change any other board.", "sections": [{"h": "Get set up", "k": "steps", "items": ["Create a login on Game Town Square.", "Send the admin the email you used. They add you as a helper on their board.", "Sign in and open the board link they send you."]}, {"h": "Fill in names", "k": "steps", "items": ["Tap a square.", "Type the person's name and tap Save name.", "To clear a square, erase the name and tap Save name."]}, {"h": "Draw numbers", "k": "list", "items": ["Tap a number box across the top or down the side and enter 0 to 9.", "Or leave them blank. Numbers are drawn on their own when the board locks."]}, {"h": "Scores", "k": "list", "items": ["Tap the menu button (three lines) and choose Scores.", "Type each team's score, or choose Pull from ESPN.", "Typing scores turns ESPN off for that board until you pull from ESPN again."]}, {"h": "Lock the board", "k": "list", "items": ["Tap the menu button and choose Lock board. Locking draws any blank numbers.", "If you don't lock it, the board locks itself 15 minutes before kickoff.", "After it locks, nothing can change. Only the Board Master can unlock it, or a Commissioner when the Board Master allows it."]}, {"h": "What helpers can't do", "k": "list", "items": ["Change board details like teams, colors, or points.", "Move or delete the board.", "Touch any other board."]}]}, {"id": "admin", "title": "Community Admin Guide", "who": "For people who run a community", "intro": "Community admins set up the weeks, game days, and boards for their community.", "sections": [{"h": "Get access", "k": "steps", "items": ["Create a login on Game Town Square.", "On the home screen, tap the menu button (three lines) and choose Request admin access.", "Pick the community and add a note about who you are.", "A Commissioner approves it. The next time you open the app, a message shows what you can now do."]}, {"h": "How it's organized", "k": "p", "items": ["Community, then game week, then game day, then board.", "A game day holds the boards for one date, like Saturday Oct 10th."]}, {"h": "Create a game week", "k": "steps", "items": ["Open your community and tap the + button.", "Pick the league and season.", "College Football and NFL: pick the week from the list. The weeks match ESPN, and the week page shows its dates.", "Basketball, baseball, hockey, and soccer: pick the game date instead.", "Postseason: make the Bowls week or an NFL playoff week with a Playoffs pass, and the playoff bracket is made for you with a board for each first game."]}, {"h": "Create a game day", "k": "steps", "items": ["Open the week and tap New board set.", "Pick the game day. Only dates inside that week are allowed. The name fills in, like Saturday Oct 10th.", "You can change the name if you want."]}, {"h": "Add a board", "k": "steps", "items": ["On the week page, tap Add board under the game day. On a board, you can also use the menu button and choose Add board.", "Enter the sport, the top team, the side team, and their colors.", "Enter the kickoff line, points per square, the points for each quarter and the final, and the bottom note.", "Pick How it wins: Straight, or Both ways. On a both-ways board the flipped square also wins the quarter's points."]}, {"h": "Fill names and numbers", "k": "list", "items": ["Tap a square to enter or clear a name.", "Tap a number box to enter a drawn number, 0 to 9.", "You can add helpers to fill in a board for you: menu button, then Helpers, then Add helper. They need a login first."]}, {"h": "Join requests", "k": "list", "items": ["When someone asks to join your community, the menu button on your home screen shows a red count. Open it and choose Join requests, or check the Players tab.", "Each request shows their name, their note, and when it runs out.", "Tap Approve or Deny. Any one admin's answer settles it for everyone.", "Requests run out after 7 days with no answer. They can ask again."]}, {"h": "Save a square for someone", "k": "steps", "items": ["Open the community and go to the Players tab.", "Under Saved squares, tap Add saved square.", "Pick the league, enter the square number (1 to 100), and the name that shows in it.", "Tap Save square. They don't need a login. Their name fills in on every new board in that league."]}, {"h": "Saved squares: good to know", "k": "list", "items": ["Only new boards fill in. Boards already made don't change.", "Nobody else can pick a saved square, even if the person has no login.", "If they make a login later, pick their name in the box next to the square. Then they manage it from My profile.", "Each league allows up to 30 saved squares per board. Admins and higher can tap Change limit.", "To stop saving a square, tap Remove next to it."]}, {"h": "Locking", "k": "list", "items": ["When the game is found on ESPN, its kickoff time is saved. The board locks itself 15 minutes before kickoff.", "At lock, blank numbers are drawn and empty squares are marked Plug.", "To lock early: menu button, then Lock board. Lock open boards locks every open board in that game day or week.", "Locked boards can't be edited or deleted. Only the Board Master can unlock, or a Commissioner when the Board Master allows it."]}, {"h": "Scores", "k": "list", "items": ["Scores pull from ESPN on their own when the team names match ESPN.", "To type scores, use the menu button and choose Scores."]}, {"h": "The board menu", "k": "list", "items": ["Save image, Share image, Copy link.", "Scores, Edit details, Lock board, Move board, Move up and Move down, Helpers.", "The game day's buttons: Add board, Lock open boards, Copy set link, Rename set, Move to week.", "Delete board, at the bottom. Open boards only."]}, {"h": "Share with players", "k": "list", "items": ["Copy week link sends the whole week.", "Copy set link sends one game day.", "Copy link in a board's menu sends one board."]}, {"h": "Start your own community", "k": "steps", "items": ["Ask a Commissioner for a creator invite link. It works once.", "Open it, then create a login or sign in.", "Name your community and tap Create community. You're its creator.", "It starts on the free package: one board a month for your first 3 months."]}, {"h": "Plans and prices", "k": "list", "items": ["Single board: $5.50, paid once. One board in one community.", "Unlimited week: $10.75 a week. Unlimited boards for one sport in one community.", "Unlimited month: $31.50, billed on the 1st. Unlimited boards for one sport in one community. Start after the 15th and the first month is half price.", "Unlimited communities: $52.25, billed on the 1st. Every sport in every community you create, and you can start new ones without an invite. Half price the first month if you start after the 15th.", "Playoffs pass: $26.25 per sport, paid once. Playoff bracket, bowl pick'em, and boards for playoff games. Regular bowl games use your board plan.", "Week and month plans stop on their own when that sport's regular season ends. Prices include the service fee."]}, {"h": "Pick a plan", "k": "steps", "items": ["Open your community and go to the Plan tab. Only the community's creator can pay for it.", "Tap Pick a plan, or Get a Playoffs pass.", "Pick the sport if the plan asks for one, check the box to agree, and tap the plan.", "Finish on Stripe's secure checkout. You come back to Plans and billing when it's done."]}, {"h": "Manage billing", "k": "list", "items": ["Tap your name in the top right corner and choose Plans and billing.", "Tap Manage billing to update your card, see receipts, or cancel.", "Canceled plans run to the end of the time you've paid for. There are no refunds.", "If a payment fails, update your card in Manage billing. If the plan lapses, the community goes read-only until it's paid."]}, {"h": "Hand off a community", "k": "steps", "items": ["On the Plan tab, tap Hand off and say who it's for. You get a one-time link to send them.", "They open the link, sign in or create a login, then pick a plan and pay. The community moves to them once checkout is done.", "Your plan for it runs to the end of your paid time, with no refund."]}]}, {"id": "commissioner", "title": "Commissioner Guide", "who": "For Commissioners", "intro": "Commissioners run every community and approve new admins. Everything in the Community Admin Guide applies to you too.", "sections": [{"h": "What you can do", "k": "list", "items": ["Run weeks, game days, and boards in every community.", "Approve or deny admin requests.", "Create new communities.", "Add and remove community admins.", "Change names, numbers, and details on locked boards. The board stays locked.", "Unlock boards when the Board Master turns that on.", "Free Total Access: every plan and add-on is included, like unlimited communities and Playoffs (playoff bracket and bowl pick'em), plus anything added later."]}, {"h": "Approve admin requests", "k": "steps", "items": ["When someone asks to run a community, the menu button on your home screen shows a red count. Open it and choose Admin requests.", "Each request shows who's asking, which community, and their note.", "Tap Approve or Deny. Approved admins get a message the next time they open the app."]}, {"h": "Create a community", "k": "steps", "items": ["On the home screen, tap the menu button and choose New community.", "Enter the name. You're added as its admin."]}, {"h": "Manage admins", "k": "steps", "items": ["Open the community and go to the Admins tab.", "Tap Add admin and enter their login email. They need a login first.", "Tap Remove to take someone off. You can't remove other Commissioners."]}, {"h": "Fix a locked board", "k": "list", "items": ["Open the board. Tap a square or number box to fix it, the same as an open board.", "To change teams, colors, or points, tap the menu button and choose Edit details.", "The board stays locked the whole time. Players can't change anything."]}, {"h": "Unlock a board", "k": "list", "items": ["This only works after the Board Master turns on Commissioner unlock.", "Open the board, tap the menu button, and choose Unlock. You'll enter your password again.", "The board shows that you unlocked it."]}, {"h": "What you can't do", "k": "list", "items": ["Delete communities.", "Delete locked boards.", "Remove other Commissioners."]}]}];
 function guidesForMe() {
   if (S.me?.is_owner || isSuper()) return GUIDES;
   const ids = ["player"];
@@ -1559,17 +1565,64 @@ function planPicker({ cid = null, cname = "", league = "", need = "board", trans
 }
 
 // Before a board is added: is it covered? If not, the creator gets the plan picker.
-async function boardGate(cid, league) {
+async function boardGate(cid, league, label = "", strict = false) {
   if (!S.paidOn) return true;
   const a = must(await sb.rpc("billing_board_access", { cid, lg: league || null }));
   if (a?.allowed) return true;
+  const post = isPostWeek(league, label);
+  // Postseason week: a Playoffs pass is enough for a playoff game, so let them enter the teams first.
+  // The database decides at save time whether the game is a playoff game.
+  if (post && !strict) {
+    const p = must(await sb.rpc("playoffs_access", { cid, lg: league }));
+    if (p?.allowed) return true;
+  }
   if (a?.reason === "needs_plan" && a.is_payer) {
     const c = must(await sb.from("communities").select("name").eq("id", cid).maybeSingle());
-    planPicker({ cid, cname: c?.name || "", league, need: "board", why: "Your free board is used up, or your plan ended. Pick a plan to keep adding boards." });
+    planPicker({ cid, cname: c?.name || "", league, need: "board", why: !post
+      ? "Your free board is used up, or your plan ended. Pick a plan to keep adding boards."
+      : strict ? "The Playoffs pass covers playoff games only. Pick a plan to add other games."
+      : "Pick a plan for regular games. For a playoff game, close this and tap Get a Playoffs pass on the Plan tab." });
   } else if (a?.reason === "needs_plan") {
     toast("This community's creator needs to pick a plan before more boards can be added.", true);
   } else toast("You can't add boards here.", true);
   return false;
+}
+// A playoff game board needs the Playoffs pass for that sport
+async function playoffsGate(cid, league) {
+  const p = must(await sb.rpc("playoffs_access", { cid, lg: league }));
+  if (p?.allowed) return true;
+  if (p?.is_payer) planPicker({ cid, league, need: "playoffs", why: "Playoff games need a Playoffs pass for this sport." });
+  else toast(`This community's creator needs ${league === "NFL" ? "an" : "a"} ${league} Playoffs pass before playoff games can be added.`, true);
+  return false;
+}
+// Ask ESPN (through the server) which teams are in the College Football Playoff, so the database
+// can tell a playoff game from a regular bowl game
+async function refreshPlayoffField(league, season) {
+  if (league !== "College Football" || !season) return;
+  try { await sb.functions.invoke("load-bracket", { body: { field: { league, season } } }); } catch { /* the saved field is used */ }
+}
+// A postseason week was just made. If the creator has the Playoffs pass, make the bracket and load it
+// from ESPN, which also makes a board for each first game. Without the pass, say what the pass is for.
+async function ensureBracket(w) {
+  try {
+    if (!w || !isPostWeek(w.league, w.label)) return;
+    refreshPlayoffField(w.league, w.season);
+    if (!poolsShown()) return;
+    if (S.paidOn) {
+      const a = must(await sb.rpc("playoffs_access", { cid: w.community_id, lg: w.league }));
+      if (!a?.allowed) return toast(w.league === "NFL" ? "Playoff games need an NFL Playoffs pass."
+        : "Regular bowl games use your board plan. Playoff games need a Playoffs pass.");
+    }
+    const kind = w.league === "NFL" ? "nfl" : "cfp";
+    const have = must(await sb.from("pools").select("id").eq("community_id", w.community_id).eq("kind", kind).eq("season", w.season).limit(1));
+    if (have.length) return;
+    const name = kind === "nfl" ? `NFL Playoff Pool ${w.season}` : `CFP Bracket Pool ${seasonLabel("College Football", w.season)}`;
+    toast("Making the playoff bracket...");
+    const pool = must(await sb.from("pools").insert({ community_id: w.community_id, kind, name, season: w.season }).select("id").single());
+    const { data, error } = await sb.functions.invoke("load-bracket", { body: { pool_id: pool.id } });
+    toast(!error && !data?.error ? `${name} was made and loaded from ESPN. Its game boards are in this week.`
+      : `${name} was made. Open it on the Pools tab and tap Load from ESPN once the bracket is posted.`);
+  } catch { /* the week itself was made; the bracket can still be made from the Pools tab */ }
 }
 
 // Plan tab on a community (its creator, and the owner)
@@ -2050,6 +2103,9 @@ const LEAGUES = {
   "MLS": { sport: "Soccer", mode: "date" }
 };
 const SPORTS = ["Football", "Basketball", "Baseball", "Softball", "Hockey", "Soccer", "Volleyball", "Lacrosse"];
+// Postseason weeks. Playoff game boards in them need the Playoffs pass; regular bowl games use board plans.
+const POSTSEASON = { "College Football": ["Bowls"], "NFL": ["Wild Card", "Divisional Round", "Conference Championships", "Super Bowl"] };
+const isPostWeek = (league, label) => (POSTSEASON[league] || []).includes(label);
 function leagueFor(name) {
   const k = Object.keys(LEAGUES).find(k => k.toLowerCase() === String(name || "").trim().toLowerCase());
   return k ? { name: k, ...LEAGUES[k] } : null;
@@ -2248,12 +2304,6 @@ async function viewCommunity(id, tab = "") {
     }
 
     const rest = weeks.filter(w => w !== next);
-    const groups = new Map();
-    for (const w of rest) {
-      const k = `${w.league} ${seasonLabel(w.league, w.season)}`;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(w);
-    }
     const card = w => {
       const t = weekTile(w), st = weekStatus(w);
       const boards = w.board_sets.reduce((n, x) => n + x.boards.length, 0);
@@ -2270,8 +2320,32 @@ async function viewCommunity(id, tab = "") {
           iconBtn("trash", `Delete ${w.label}`, () => deleteWeek(w), "sm bad")));
     };
     if (!weeks.length) body.push(h("p", { class: "empty" }, "No game weeks yet. Tap + to create one, then add a board set for each game day in it."));
+    // Postseason weeks stay on top. Once a football season has a postseason week (or a newer season exists),
+    // its regular-season weeks fold into one folder that opens with a tap.
+    const latest = {};
+    weeks.forEach(w => { latest[w.league] = Math.max(latest[w.league] ?? -Infinity, w.season); });
+    const onTop = w => isPostWeek(w.league, w.label) && w.season === latest[w.league];
+    const post = rest.filter(onTop);
+    if (post.length) body.push(h("p", { class: "seclbl" }, "Postseason"), h("div", { class: "wcards" }, post.map(card)));
+    const groups = new Map();
+    for (const w of rest) {
+      if (onTop(w)) continue;
+      const k = `${w.league} ${seasonLabel(w.league, w.season)}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(w);
+    }
     const single = groups.size <= 1;
-    for (const [k, ws] of groups) body.push(h("p", { class: "seclbl" }, single ? (next ? "Season so far" : k) : k), h("div", { class: "wcards" }, ws.map(card)));
+    for (const [k, ws] of groups) {
+      const { league, season } = ws[0];
+      const hasPost = weeks.some(w => w.league === league && w.season === season && isPostWeek(w.league, w.label));
+      if (POSTSEASON[league] && (hasPost || season < latest[league])) {
+        const nb = ws.reduce((n, w) => n + w.board_sets.reduce((m, x) => m + x.boards.length, 0), 0);
+        body.push(h("details", { class: "fold" },
+          h("summary", {}, h("div", {}, h("b", {}, season < latest[league] ? `${k} season` : `${k} regular season`),
+            h("div", { class: "meta" }, `${countOf(ws.length, "week")} · ${countOf(nb, "board")}`))),
+          h("div", { class: "wcards" }, ws.map(card))));
+      } else body.push(h("p", { class: "seclbl" }, single ? (next ? "Season so far" : k) : k), h("div", { class: "wcards" }, ws.map(card)));
+    }
   }
 
   if (tab === "pools") {
@@ -2385,6 +2459,7 @@ async function newWeek(cid, weeks) {
   if (!row) return;
   const { data, error } = await sb.from("weeks").insert({ community_id: cid, ...row }).select().single();
   if (error) return toast(error.code === "23505" ? "That week already exists in this community." : error.message, true);
+  await ensureBracket(data);
   go("#/w/" + data.id);
 }
 
@@ -2485,8 +2560,10 @@ async function weekRow(w, label) {
   const found = must(await sb.from("weeks").select("id,label,league,season,sort_key,community_id")
     .eq("community_id", w.community_id).eq("league", w.league).eq("season", w.season).eq("label", label).maybeSingle());
   if (found) return found;
-  return must(await sb.from("weeks").insert({ community_id: w.community_id, league: w.league, season: w.season, label,
+  const made = must(await sb.from("weeks").insert({ community_id: w.community_id, league: w.league, season: w.season, label,
     sort_key: leagueFor(w.league).weeks.indexOf(label) + 1 }).select().single());
+  await ensureBracket(made);
+  return made;
 }
 // Set form shared by new and rename. The game day decides the week: a football date in another
 // week comes back with week set to that week's name, and the set is filed there. ESPN finds games
@@ -3189,17 +3266,21 @@ function cleanDetails(v, league) {
 
 async function addBoard(set, count, pre = {}, onDone = null) {
   const cid = set.community_id || must(await sb.from("board_sets").select("community_id").eq("id", set.id).single()).community_id;
-  if (!await boardGate(cid, set.weeks?.league)) return;
+  const lg = set.weeks?.league, lbl = set.weeks?.label;
+  if (!await boardGate(cid, lg, lbl)) return;
+  const fieldReady = isPostWeek(lg, lbl) ? refreshPlayoffField(lg, set.weeks?.season) : null;
   teamDatalist(); setList("sport-list", SPORTS);
   const sport = leagueFor(set.weeks?.league)?.sport ?? "";
   const v = await modal({ title: "Add board", fields: detailFields({ sport, ...pre }, set.weeks?.league), ok: "Add board", after: wireBoardForm });
   if (!v) return;
   try {
+    await fieldReady;
     let row = must(await sb.from("boards").insert({ set_id: set.id, sort_order: count, ...cleanDetails(v, set.weeks?.league) }).select().single());
     row = await attachLogos(row, set.weeks?.league);
     onDone ? await onDone(row) : route();
   } catch (e) {
-    if (/PLAN_NEEDED/.test(e.message)) return boardGate(cid, set.weeks?.league);
+    if (/PLAYOFFS_NEEDED/.test(e.message)) return playoffsGate(cid, lg);
+    if (/PLAN_NEEDED/.test(e.message)) return boardGate(cid, lg, lbl, true);
     toast(e.message, true);
   }
 }
@@ -3610,7 +3691,7 @@ async function boardFromVote(p, g) {
     if (L.mode === "week") sortKey = L.weeks.indexOf(label) + 1;
     else { const d = dateParts(day); label = d.label; sortKey = d.key; season = L.crossYear && d.m < 8 ? d.y - 1 : d.y; }
     let w = must(await sb.from("weeks").select("*").eq("community_id", p.community_id).eq("league", p.league).eq("season", season).eq("label", label).maybeSingle());
-    if (!w) w = must(await sb.from("weeks").insert({ community_id: p.community_id, league: p.league, season, label, sort_key: sortKey }).select().single());
+    if (!w) { w = must(await sb.from("weeks").insert({ community_id: p.community_id, league: p.league, season, label, sort_key: sortKey }).select().single()); await ensureBracket(w); }
     let set = must(await sb.from("board_sets").select("id,name,game_date,community_id,week_id,boards(id)").eq("week_id", w.id).eq("game_date", day).maybeSingle());
     if (!set) set = { ...must(await sb.from("board_sets").insert({ community_id: p.community_id, week_id: w.id, name: gameDayName(day), game_date: day }).select().single()), boards: [] };
     const kickLine = tbaTime(g.kickoff) ? (g.tv ? `On ${g.tv}` : "") :
@@ -3920,15 +4001,40 @@ async function joinCommunityLink(tok) {
 async function viewCommunityAsPlayer(c) {
   const weeks = must(await sb.from("weeks").select("id,label,league,season,sort_key,board_sets(id,name,game_date,boards(id))").eq("community_id", c.id));
   weeks.sort(weekSort).reverse();
+  const item = w => {
+    const n = w.board_sets.reduce((t, x) => t + x.boards.length, 0);
+    return h("li", {}, h("div", {}, h("a", { href: "#/w/" + w.id }, `${w.league} ${w.label}`),
+      h("div", { class: "meta" }, `${countOf(n, "board")} · ${w.board_sets.map(x => x.name).join(", ") || "no game days yet"}`)));
+  };
+  // Postseason weeks on top; a football season with a postseason week (or an older one) folds into one folder
+  const latest = {};
+  weeks.forEach(w => { latest[w.league] = Math.max(latest[w.league] ?? -Infinity, w.season); });
+  const onTop = w => isPostWeek(w.league, w.label) && w.season === latest[w.league];
+  const post = weeks.filter(onTop);
+  const groups = new Map();
+  for (const w of weeks) {
+    if (onTop(w)) continue;
+    const k = `${w.league} ${seasonLabel(w.league, w.season)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(w);
+  }
+  const parts = [];
+  if (post.length) parts.push(h("p", { class: "seclbl" }, "Postseason"), h("ul", { class: "list", style: "margin-bottom:20px" }, post.map(item)));
+  for (const [k, ws] of [...groups].sort((a, b) => b[1][0].season - a[1][0].season)) {
+    const { league, season } = ws[0];
+    if (POSTSEASON[league] && (post.some(w => w.league === league && w.season === season) || season < latest[league])) {
+      const nb = ws.reduce((n, w) => n + w.board_sets.reduce((m, x) => m + x.boards.length, 0), 0);
+      parts.push(h("details", { class: "fold" },
+        h("summary", {}, h("div", {}, h("b", {}, season < latest[league] ? `${k} season` : `${k} regular season`),
+          h("div", { class: "meta" }, `${countOf(ws.length, "week")} · ${countOf(nb, "board")}`))),
+        h("ul", { class: "list" }, ws.map(item))));
+    } else parts.push((post.length || groups.size > 1) && h("p", { class: "seclbl" }, k), h("ul", { class: "list", style: "margin-bottom:20px" }, ws.map(item)));
+  }
   render(
     h("div", { class: "crumbs" }, h("a", { href: "#/" }, "Home")),
     h("h1", {}, c.name),
     h("div", { class: "actions" }, h("a", { class: "btn", href: "#/me?c=" + c.id }, "My squares")),
-    weeks.length ? h("ul", { class: "list" }, weeks.map(w => {
-      const n = w.board_sets.reduce((t, x) => t + x.boards.length, 0);
-      return h("li", {}, h("div", {}, h("a", { href: "#/w/" + w.id }, `${w.league} ${w.label}`),
-        h("div", { class: "meta" }, `${countOf(n, "board")} · ${w.board_sets.map(x => x.name).join(", ") || "no game days yet"}`)));
-    })) : h("p", { class: "empty" }, "No boards yet. Check back soon.")
+    weeks.length ? parts : h("p", { class: "empty" }, "No boards yet. Check back soon.")
   );
 }
 
