@@ -149,6 +149,7 @@ h2{font:700 20px/1.2 var(--ui);margin:28px 0 10px}
 .meta{font-size:14px;color:var(--chalk-dim)}
 .empty{color:var(--chalk-dim);padding:18px 0}
 .err{color:var(--err)}
+.meta.payfail{color:var(--err);font-weight:700}
 .panel{max-width:380px;margin:40px auto;padding:22px;border-radius:10px;background:var(--paper);color:var(--ink)}
 .panel h1{color:var(--ink)}
 .panel p{color:var(--muted)}
@@ -1747,7 +1748,7 @@ async function viewBilling() {
   };
   const what = p => [p.league, p.community_name].filter(Boolean).join(", ") || (p.plan === "unlimited_communities" ? "All your communities" : "");
   const row = p => h("li", {}, h("div", {}, h("b", {}, PLAN_NAMES[p.plan] || p.plan),
-    what(p) && h("div", { class: "meta" }, what(p)), h("div", { class: "meta" }, statusOf(p))));
+    what(p) && h("div", { class: "meta" }, what(p)), h("div", { class: p.status === "past_due" && !p.refunded_at ? "meta payfail" : "meta" }, statusOf(p))));
   render(
     h("div", { class: "crumbs" }, h("a", { href: "#/" }, "Home")),
     h("h1", {}, "Plans and billing"),
