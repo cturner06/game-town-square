@@ -299,6 +299,7 @@ a.grow{color:var(--chalk);text-decoration:none}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .seasonact{padding:0;margin:-8px 0 20px}
 .archtoggle{margin:0 0 20px}
+.legal{margin:14px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
 .iform{display:grid;gap:12px;max-width:560px;margin:0 0 26px}
 .iform label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .iform .search{margin:0}
@@ -1120,6 +1121,7 @@ async function viewHelp() {
   render(
     h("h1", {}, "Help"),
     h("div", { class: "actions" }, h("a", { class: "btn", href: "#/contact" }, S.session ? "Report an issue" : "Contact us")),
+    h("p", { class: "legal", style: "margin:-6px 0 14px" }, LEGAL_LINKS()),
     search, results,
     h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Hot topics"),
     h("div", { class: "hot" }, hot.map(id => h("button", { type: "button", onclick: () => openTopic(id) }, byId.get(id).x.h))),
@@ -1174,7 +1176,7 @@ function viewLogin(mode = "signin") {
       h("div", { class: "mbtns" },
         btn(creating ? "I have a login" : "Create login", () => viewLogin(creating ? "signin" : "create")),
         h("button", { class: "btn primary", type: "submit" }, creating ? "Create login" : "Sign in"))),
-    h("p", { style: "margin:14px 0 0;font-size:14px" }, h("a", { href: "#/contact" }, "Contact us"))));
+    h("p", { class: "legal" }, h("a", { href: "#/contact" }, "Contact us"), LEGAL_LINKS())));
   (creating ? first : email).focus();
 }
 
@@ -1269,6 +1271,8 @@ async function viewMore() {
    Anyone can send an issue. From a signed-in person about a community it goes to that community's admins.
    Payment issues, issues with no community and everything from the public form go to the Board Master.
    An admin can send an issue up to the Board Master; the Board Master can send one to a community. */
+// The Terms, Privacy and Refund pages sit beside the app at the site root
+const LEGAL_LINKS = () => [["../terms.html", "Terms"], ["../privacy.html", "Privacy"], ["../refunds.html", "Refunds"]].map(([href, t]) => h("a", { href }, t));
 const ISSUE_CATS = [["board", "A board or my squares"], ["payment", "A payment or refund"], ["account", "My account or signing in"], ["other", "Something else"]];
 const issueCat = k => (ISSUE_CATS.find(c => c[0] === k) || ISSUE_CATS[3])[1];
 const isMaster = () => !!S.me?.is_owner || isSuper();
@@ -1735,7 +1739,8 @@ function planPicker({ cid = null, cname = "", league = "", need = "board", trans
     h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": title },
       h("h3", {}, title), text && h("p", {}, text), sel,
       h("label", { class: "ack", style: "margin:0 0 10px" }, ackBox, h("span", {}, ackText)), box,
-      h("p", { class: "fine" }, "Prices include the service fee. Plans run to the end of the time you've paid for. No refunds."),
+      h("p", { class: "fine" }, "Prices include the service fee. Plans run to the end of the time you've paid for. No refunds. ",
+        h("a", { href: "../refunds.html", target: "_blank", rel: "noopener" }, "Refund policy"), " · ", h("a", { href: "../terms.html", target: "_blank", rel: "noopener" }, "Terms")),
       h("div", { class: "mbtns" }, btn("Close", close))));
   document.body.append(scrim);
   document.addEventListener("keydown", onKey);
