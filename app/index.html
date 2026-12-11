@@ -675,6 +675,8 @@ ul.plist small{display:block;color:var(--muted);font-size:13px;overflow:hidden;t
 .smpick .smrow:hover,.smpick .smrow:focus-visible{background:#F3EDE4}
 .smpick .smrow b{display:block;font-size:15px;line-height:1.25}
 .smpick .smrow small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.helptop .annbtn .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#C62828;color:#FFFFFF;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+@media (max-width:560px){.helptop .annbtn .lbl{display:none}}
 .helptop .showme{border:0;font-family:inherit;line-height:inherit;cursor:pointer}
 .tourcard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);box-shadow:var(--card-edge)}
 .tourcard b{display:block}
@@ -972,6 +974,7 @@ const ICONS = {
   vote: '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V5h8v6"/><path d="M10 8l1.5 1.5L14 7"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4.3"/><path d="M12 17.6h.01"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
   play: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z"/>',
   admins: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>'
 };
@@ -1022,6 +1025,7 @@ function topbar() {
 function render(...nodes) {
   $app.replaceChildren(topbar(), h("main", { class: "wrap" },
     (location.hash !== "#/help" || S.me?.is_owner || S.homeMenu) && h("div", { class: "helptop" },
+      location.hash !== "#/help" ? annButton() : null,
       location.hash !== "#/help" && toursForMe().length ? h("button", { type: "button", class: "showme", onclick: showMeMenu }, icon("play", 18), "Show me") : null,
       location.hash !== "#/help" && h("a", { href: "#/help" }, icon("help", 18), "Help"),
       S.homeMenu
@@ -1045,6 +1049,7 @@ document.fonts?.ready.then(fitBoards);
 /* ---------- Router ---------- */
 async function route() {
   stopWatching();
+  refreshAnn();
   S.homeMenu = null;
   const [key, id, sub] = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
   try {
@@ -1632,6 +1637,36 @@ const TOUR_GROUPS = [["commissioner", "Commissioners"], ["admin", "Community adm
 function tourGroups() {
   const mine = toursForMe();
   return TOUR_GROUPS.map(([id, label]) => ({ id, label, tours: mine.filter(t => t.guide === id) })).filter(g => g.tours.length);
+}
+// Announcements button (next to Show me): shows how many there are and opens the list.
+// The list is the same one the home screen shows: what this person hasn't hidden and hasn't run out.
+function annButton() {
+  const n = S.session ? (S.ann || []).length : 0;
+  if (!n) return null;
+  return h("button", { type: "button", class: "showme annbtn", "aria-label": `Announcements (${n})`, title: "Announcements", onclick: annMenu },
+    icon("bell", 18), h("span", { class: "lbl" }, "Announcements"), h("span", { class: "cnt" }, String(n)));
+}
+function annMenu() {
+  const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const scrim = h("div", { class: "scrim", onclick: e => { if (e.target === scrim) close(); } },
+    h("div", { class: "modal smpick", role: "dialog", "aria-modal": "true", "aria-label": "Announcements" },
+      h("h3", {}, "Announcements"),
+      (S.ann || []).map(a => h("button", { type: "button", class: "smrow", onclick: () => { close(); showAnnouncement(a); } },
+        h("b", {}, a.pinned ? "Pinned: " : "", a.title), h("small", {}, `${a.created_by_name || "Game Town Square"} · ${lockTime(a.created_at)}`))),
+      h("div", { class: "mbtns" }, btn("Close", close))));
+  document.body.append(scrim);
+  document.addEventListener("keydown", onKey);
+  scrim.querySelector(".smrow")?.focus();
+}
+// Keep the count fresh: checked when the page changes, at most once a minute (the home screen always loads it)
+async function refreshAnn(force) {
+  if (!S.session) { S.ann = []; return; }
+  if (!force && S.annAt && Date.now() - S.annAt < 60000) return;
+  S.annAt = Date.now();
+  try { S.ann = must(await sb.rpc("my_announcements")) || []; } catch { return; }
+  const top = document.querySelector(".helptop"), old = top?.querySelector(".annbtn"), nw = location.hash !== "#/help" ? annButton() : null;
+  if (old && nw) old.replaceWith(nw); else if (old) old.remove(); else if (nw && top) top.prepend(nw);
 }
 // Show me button (next to Help): a compact picker with every guided setup this person has
 function showMeMenu() {
@@ -4822,6 +4857,7 @@ async function viewHome() {
     sb.rpc("my_pending_transfers").then(must),
     sb.from("communities").select("id,name,is_practice").order("name").then(must),
     totalAccess(S.me) ? Promise.resolve(false) : sb.rpc("billing_community_access").then(r => !!must(r)?.allowed)]);
+  S.ann = ann || []; S.annAt = Date.now();
   const me = S.me.id;
   const inIt = c => !c.is_practice && (c.pinned || c.is_admin || c.paying || c.linked || c.owner_id === me);
   const seen = new Set(), comms = [];
@@ -4906,7 +4942,7 @@ function announceBlock(rows) {
 function showAnnouncement(a) {
   const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
   const onKey = e => { if (e.key === "Escape") close(); };
-  const act = (fn, msg) => async () => { close(); try { must(await fn()); route(); if (msg) toast(msg); } catch (e) { toast(e.message, true); } };
+  const act = (fn, msg) => async () => { close(); try { must(await fn()); S.annAt = 0; route(); if (msg) toast(msg); } catch (e) { toast(e.message, true); } };
   const inside = /^#\//.test(a.link || "");
   const scrim = h("div", { class: "scrim", onclick: e => { if (e.target === scrim) close(); } },
     h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": a.title },
@@ -4939,7 +4975,7 @@ async function editAnnouncement(a) {
   try {
     must(await (a ? sb.rpc("edit_announcement", { aid: a.id, t: v.t, b: v.b || "", l: v.l || "", pin: a.pinned })
                   : sb.rpc("post_announcement", { t: v.t, b: v.b || "", l: v.l || "" })));
-    route(); toast(a ? "Saved" : "Posted");
+    S.annAt = 0; route(); toast(a ? "Saved" : "Posted");
   } catch (e) { toast(e.message, true); }
 }
 
