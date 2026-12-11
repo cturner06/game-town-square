@@ -665,6 +665,30 @@ ul.plist small{display:block;color:var(--muted);font-size:13px;overflow:hidden;t
 .rbanner span{color:var(--chalk-dim)}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:60;max-width:90vw}
 .toast.bad{background:#FFDAD6;color:#410002}
+/* ---------- Show Me tours ---------- */
+.tours{display:grid;gap:8px;margin:0 0 18px}
+.tourcard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);box-shadow:var(--card-edge)}
+.tourcard b{display:block}
+.tourcard .btn{flex-shrink:0}
+.tshade{position:fixed;z-index:90;background:rgba(0,0,0,.6)}
+.tshade.tfull{inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+.tblock{position:fixed;z-index:91}
+.tring{position:fixed;z-index:91;pointer-events:none;border-radius:12px;box-shadow:0 0 0 3px #F2B61D,0 0 0 7px rgba(242,182,29,.35)}
+.tbubble{position:fixed;z-index:92;width:min(340px,calc(100vw - 16px));padding:12px 14px;border-radius:12px;background:#FFFFFF;color:#1D1D1D;
+  box-shadow:0 8px 28px rgba(0,0,0,.5),inset 0 0 0 2px #F2B61D}
+.tbubble.big{position:static;width:min(420px,100%);max-height:90vh;overflow:auto;padding:18px}
+.tbubble h3{margin:0 0 8px;font:700 20px var(--ui)}
+.tbubble .tstep{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#6B6B6B;margin:0 0 4px}
+.tbubble p{margin:0 0 10px;font-size:16px;font-weight:600;line-height:1.35}
+.tbubble.big p{font-weight:400}
+.tbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px}
+.tbtn{min-height:40px;padding:8px 14px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#EFE7DC;color:#1D1D1D}
+.tbtn:hover{background:#E2DACF}
+.tbtn.go{background:#1F1915;color:#FFFFFF}
+.tbtn.go:hover{background:#3A2E26}
+.touring .toast{z-index:95}
+@media (prefers-reduced-motion:no-preference){.tring{animation:tpulse 1.4s ease-in-out infinite}
+  @keyframes tpulse{50%{box-shadow:0 0 0 3px #F2B61D,0 0 0 12px rgba(242,182,29,.12)}}}
 @media (prefers-reduced-motion:no-preference){.modal{animation:up .16s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
 </style>
 </head>
@@ -1116,6 +1140,7 @@ async function viewHelp() {
   const pick = h("select", { class: "search", "aria-label": "Pick a guide", onchange: () => showGuide() },
     h("option", { value: "" }, "Pick a guide"),
     list.map(g => h("option", { value: g.id }, `${g.title} · ${g.who}`)));
+  const tours = toursForMe();
   const showGuide = () => {
     const g = list.find(x => x.id === pick.value);
     guideBox.replaceChildren(...(g ? [h("div", { class: "panel", style: "margin:0 0 12px" },
@@ -1125,12 +1150,311 @@ async function viewHelp() {
     h("h1", {}, "Help"),
     h("div", { class: "actions" }, h("a", { class: "btn", href: "#/contact" }, S.session ? "Report an issue" : "Contact us")),
     h("p", { class: "legal", style: "margin:-6px 0 14px" }, LEGAL_LINKS()),
+    tours.length ? [h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Show Me"),
+      h("div", { class: "tours" }, tours.map(t => h("div", { class: "tourcard" },
+        h("div", {}, h("b", {}, t.title), h("div", { class: "meta" }, t.blurb)),
+        btn("Show me", () => startTour(t), "primary"))))] : null,
     search, results,
     h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Hot topics"),
     h("div", { class: "hot" }, hot.map(id => h("button", { type: "button", onclick: () => openTopic(id) }, byId.get(id).x.h))),
     h("p", { class: "seclbl", style: "margin:0 0 6px" }, S.me?.is_owner ? "Guides (all of them, so you can send each person theirs)" : "Guides"),
     pick, guideBox
   );
+}
+
+/* ---------- Show Me tours ----------
+   A tour walks someone through a job on the real screens. One item is lit at a time and the rest of
+   the screen is blocked, so the only way forward is to do the step. Everything made in a tour is real
+   and stays, and boards count toward the plan like any other board.
+   Tours follow the guide rule: a tour belongs to a guide (player, helper, admin, commissioner) and
+   shows to whoever can see that guide.
+   To add a tour, add an entry to TOURS. Each step has:
+     say    what to do (text, or a function)
+     find   the item to light up
+     area   (optional) a bigger box that stays usable, like a whole dialog
+     done   (optional) true once the step is finished. Without it, the step is finished when the
+            next step's item shows up.
+     tapped (optional) runs when they tap the item or send its form
+     tick   (optional) runs on every check
+     stay   (optional) true keeps the tour on this step while its item is loading */
+const tShown = el => !!el && el.getClientRects().length > 0;
+const tFind = (sel, text) => [...document.querySelectorAll(sel)].find(el => tShown(el) && (text == null || el.textContent.trim() === text)) || null;
+const tModal = title => tFind(`.scrim .modal[aria-label="${title}"]`);
+const tField = (title, name) => tModal(title)?.querySelector(`[name="${name}"]`) || null;
+const tOk = title => tModal(title)?.querySelector('.mbtns button[type="submit"]') || null;
+const tOnComm = () => (location.hash.match(/^#\/c\/([^/?]+)/) || [])[1] || "";
+const tBoards = () => document.querySelectorAll("section.block[data-board]").length;
+// A typed field is finished once it has text and the typing has stopped
+const _tTyped = new WeakMap();
+function tTyped(el, ms = 1000) {
+  if (!_tTyped.has(el)) { _tTyped.set(el, 0); el.addEventListener("input", () => _tTyped.set(el, Date.now())); }
+  return !!el.value.trim() && Date.now() - _tTyped.get(el) > ms;
+}
+const T_NEW = "New community", T_START = "Start a community", T_WEEK = "New game week", T_SET = "New board set", T_ADD = "Add board";
+
+const TOURS = [{
+  id: "community-board", guide: "admin", at: "#/",
+  title: "Build a community and add a board",
+  blurb: "Make a community, a game week, a game day and a board.",
+  // How this login starts a community: "new" (Commissioner), "start" (Unlimited Communities), or "" (it can't)
+  async prep(c) {
+    if (!S.session) { toast("Sign in first.", true); return false; }
+    c.mode = isSuper() || isComm() ? "new" : "";
+    if (!c.mode && !totalAccess(S.me)) {
+      try { if (must(await sb.rpc("billing_community_access"))?.allowed) c.mode = "start"; } catch { /* treated as can't start one */ }
+    }
+    if (!c.mode && !S.admin.size) {
+      toast("You don't run a community yet. Ask a Commissioner for a creator invite link, then come back.", true);
+      return false;
+    }
+    if (c.mode === "new") c.before = new Set((must(await sb.from("communities").select("id")) || []).map(r => r.id));
+    return true;
+  },
+  intro: c => [
+    "You do every step yourself on the real screens. One item lights up at a time. Tap it to move on.",
+    c.mode
+      ? "Everything you make is real and stays: the community, the game week, the game day and the board. The board counts toward your plan."
+      : "Everything you make is real and stays: the game week, the game day and the board. The board counts toward your plan.",
+    !c.mode && "This login can't start a new community. That takes a Commissioner's invite link or the Unlimited Communities plan. So this tour starts in a community you already run."
+  ],
+  outro: c => [
+    `Your board is made${c.name ? ` in ${c.name}` : ""}.`,
+    "Next, tap a square to put a name in it. To bring in players, open the community and tap Invite.",
+    "Show Me tours are on the Help page."
+  ],
+  // Something else came up in place of the next step: the plan picker
+  stuck() {
+    const m = tFind(".scrim .modal");
+    return m && m.querySelector(".plans")
+      ? { el: m, say: "This board needs a plan. Pick one here to keep going. Paying takes you to Stripe and ends this tour. Or tap Close, then Leave tour." }
+      : null;
+  },
+  steps(c) {
+    const make = c.mode === "new" ? T_NEW : T_START;
+    const name = () => c.name ? `"${c.name}"` : "your community";
+    const readName = () => { const el = tField(make, "name"); if (el && el.value.trim()) c.name = el.value.trim(); return el; };
+    const commLink = () => c.cid ? tFind(`.cgrid a[href="#/c/${c.cid}"]`) : null;
+    const start = !c.mode
+      ? [{ say: "Tap a community you run.", done: () => !!tOnComm(),
+          // One community: light it up. More than one: light the list and let them pick.
+          find: () => { const mine = [...document.querySelectorAll(".cgrid a")].filter(a => tShown(a) && S.admin.has((a.getAttribute("href") || "").slice(4)));
+            return mine.length === 1 ? mine[0] : tFind(".cgrid"); } }]
+      : [
+        { say: "Tap the menu button (three lines).", find: () => tFind(".menuwrap .iconbtn") },
+        { say: `Tap ${make}.`, find: () => tFind(".drawer .ditem", make) },
+        { say: "Type a name for your community.", find: () => tField(make, "name"), area: () => tModal(make),
+          done: () => { const el = readName(); return !!el && tTyped(el); } },
+        c.mode === "start" && { say: "Check the box to agree.", find: () => tModal(make)?.querySelector("label.ack") || null, area: () => tModal(make),
+          done: () => !!tModal(make)?.querySelector("label.ack input")?.checked },
+        c.mode === "start"
+          ? { say: "Tap Create community.", find: () => tOk(make), area: () => tModal(make), tapped: readName,
+              done: () => { if (tModal(make) || !tOnComm()) return false; c.cid = tOnComm(); return true; } }
+          : { say: "Tap Create community.", find: () => tOk(make), area: () => tModal(make),
+              tapped: () => { readName(); c.sent = true; },
+              // Commissioners stay on the home screen after creating, so look the new community up by its name
+              tick: () => {
+                if (!c.sent || c.cid || c.looking || tModal(make)) return;
+                c.looking = true;
+                (async () => {
+                  try {
+                    for (let n = 0; n < 6 && !c.cid; n++) {
+                      const rows = must(await sb.from("communities").select("id,name").eq("name", c.name)) || [];
+                      c.cid = rows.find(r => !c.before.has(r.id))?.id || null;
+                      if (!c.cid) await new Promise(r => setTimeout(r, 700));
+                    }
+                  } catch { /* falls back to the first step */ }
+                  c.looking = false;
+                  if (!c.cid) c.sent = false;
+                })();
+              },
+              done: () => !!c.cid },
+        c.mode === "new" && { say: () => `${name()} is made. Tap it to open it.`, find: commLink, stay: true,
+          // If the list doesn't show it, open it for them so nobody makes a second one
+          tick: () => {
+            if (tOnComm() || commLink()) { c.waitFrom = 0; return; }
+            c.waitFrom = c.waitFrom || Date.now();
+            if (Date.now() - c.waitFrom > 3000) { c.waitFrom = 0; toast(`${c.name} is made. Opening it.`); go("#/c/" + c.cid); }
+          },
+          done: () => tOnComm() === c.cid }
+      ];
+    return [
+      ...start,
+      { say: () => `This is ${name()}. Tap the + button to make a game week.`, find: () => tFind('button[aria-label="New game week"]'),
+        tick: () => {
+          const id = tOnComm();
+          if (!id) return;
+          if (!canManage(id)) { toast("You don't run that one. Pick a community you run.", true); go("#/"); return; }
+          c.cid = id;
+          const hd = document.querySelector(".chead h1");
+          if (hd) c.name = hd.textContent.trim();
+        } },
+      { say: "Type or pick the league, like NFL or College Football.", find: () => tField(T_WEEK, "league"), area: () => tModal(T_WEEK),
+        done: () => { const el = tField(T_WEEK, "league"); return !!el && (!!leagueFor(el.value) || tTyped(el, 2000)); } },
+      { say: () => leagueFor(tField(T_WEEK, "league")?.value)?.mode === "date"
+          ? "Set the game date, then tap Create week."
+          : "The week fills in from ESPN. Check it, then tap Create week.",
+        find: () => tOk(T_WEEK), area: () => tModal(T_WEEK), done: () => /^#\/w\//.test(location.hash) },
+      { say: "This is the game week. Each game day gets its own board set. Tap New board set.", find: () => tFind("main .actions .btn", T_SET) },
+      { say: "The game day and its name are filled in. Change them if you want, then tap Create set.",
+        find: () => tOk(T_SET), area: () => tModal(T_SET), done: () => /^#\/s\//.test(location.hash) },
+      { say: "This is the game day. Tap Add board.", find: () => tFind("main .actions .btn", T_ADD),
+        tick: () => { if (/^#\/s\//.test(location.hash) && !tModal(T_ADD)) c.boards = tBoards(); } },
+      { say: "Type the top team and pick it from the list. Its color fills in.", find: () => tField(T_ADD, "top_team"), area: () => tModal(T_ADD),
+        done: () => { const el = tField(T_ADD, "top_team"); return !!el && (!!findTeam(el.value) || tTyped(el, 1500)); } },
+      { say: "Now the side team.", find: () => tField(T_ADD, "side_team"), area: () => tModal(T_ADD),
+        done: () => { const el = tField(T_ADD, "side_team"); return !!el && (!!findTeam(el.value) || tTyped(el, 1500)); } },
+      { say: "The points and the rest start with the usual numbers. Change what you want, then tap Add board.",
+        find: () => tOk(T_ADD), area: () => tModal(T_ADD),
+        done: () => !tModal(T_ADD) && /^#\/s\//.test(location.hash) && tBoards() > (c.boards ?? 0) }
+    ].filter(Boolean);
+  }
+}];
+function toursForMe() {
+  if (!S.session) return [];
+  const ids = guidesForMe().map(g => g.id);
+  return TOURS.filter(t => ids.includes(t.guide));
+}
+
+let TOUR = null;
+const tbtn = (label, fn, cls = "") => h("button", { type: "button", class: "tbtn " + cls, onclick: fn }, label);
+function tourCard({ title, lines, ok, cancel }) {
+  return new Promise(resolve => {
+    const close = v => { sc.remove(); resolve(v); };
+    const sc = h("div", { class: "tshade tfull" },
+      h("div", { class: "tbubble big", role: "dialog", "aria-modal": "true", "aria-label": title },
+        h("div", { class: "tstep" }, "Show Me"), h("h3", {}, title),
+        lines.filter(Boolean).map(t => h("p", {}, t)),
+        h("div", { class: "tbtns" }, cancel && tbtn(cancel, () => close(false)), tbtn(ok, () => close(true), "go"))));
+    document.body.append(sc);
+    sc.querySelector(".tbtn.go").focus();
+  });
+}
+function endTour() {
+  const T = TOUR;
+  if (!T) return;
+  TOUR = null;
+  clearInterval(T.timer); cancelAnimationFrame(T.raf);
+  document.removeEventListener("click", T.onClick, true);
+  document.removeEventListener("submit", T.onSubmit, true);
+  T.els.forEach(el => el.remove());
+  document.body.classList.remove("touring");
+}
+async function startTour(tour) {
+  endTour();
+  const ctx = {};
+  try { if (!await tour.prep(ctx)) return; } catch (e) { return toast(e.message, true); }
+  if (!await tourCard({ title: tour.title, lines: tour.intro(ctx), ok: "Start", cancel: "Not now" })) return;
+  const steps = tour.steps(ctx);
+  const shades = [0, 1, 2, 3].map(() => h("div", { class: "tshade" }));
+  const blocker = h("div", { class: "tblock" }), ring = h("div", { class: "tring" });
+  const stepLbl = h("div", { class: "tstep" }), sayEl = h("p", { role: "status", "aria-live": "polite" });
+  const leave = () => { endTour(); toast("Tour closed. What you made so far is still there."); };
+  const bubble = h("div", { class: "tbubble" }, stepLbl, sayEl, h("div", { class: "tbtns" }, tbtn("Leave tour", leave)));
+  const T = TOUR = { tour, ctx, steps, i: 0, busy: 0, lost: 0, el: null, area: null, stuck: null, scrolled: null,
+    els: [...shades, blocker, ring, bubble] };
+  document.body.append(...T.els);
+  document.body.classList.add("touring");
+
+  const finish = async () => {
+    endTour();
+    if (await tourCard({ title: "Done", lines: tour.outro(ctx), ok: "Back to Help", cancel: "Stay here" })) go("#/help");
+  };
+  // They did the step: hold the screen while the app works, so nothing gets tapped twice
+  const acted = () => { T.busy = Date.now() + 7000; try { steps[T.i].tapped?.(ctx, T.el); } catch { /* keep going */ } };
+  T.onClick = e => {
+    if (TOUR !== T || !T.el || T.stuck || !T.el.contains(e.target)) return;
+    if (T.el.matches("input,select,textarea,label,.cgrid")) return;          // fields: the step's own check decides
+    if (T.el.matches('button[type="submit"]') && T.el.form) return;          // forms: wait for the form to really send
+    acted();
+  };
+  T.onSubmit = e => {
+    if (TOUR !== T || !T.area || !T.area.contains(e.target)) return;
+    // Enter in a field sends the form early: move to the dialog's last step first
+    while (steps[T.i + 1]?.area && steps[T.i + 1].area(ctx) === T.area) T.i++;
+    T.el = steps[T.i].find(ctx);
+    acted();
+  };
+  document.addEventListener("click", T.onClick, true);
+  document.addEventListener("submit", T.onSubmit, true);
+
+  const check = () => {
+    if (TOUR !== T) return;
+    for (let guard = 0; guard < steps.length; guard++) {
+      const s = steps[T.i], next = steps[T.i + 1];
+      try { s.tick?.(ctx); } catch { /* keep going */ }
+      if (TOUR !== T) return;
+      const finished = s.done ? !!s.done(ctx) : !!(next && next.find(ctx));
+      if (!finished) break;
+      T.i++; T.busy = 0; T.lost = 0;
+      if (T.i >= steps.length) return finish();
+    }
+    const s = steps[T.i], now = Date.now();
+    const st = tour.stuck?.(ctx) || null;
+    const el = st ? null : s.find(ctx);
+    if (st || document.querySelector(".toast.bad")) T.busy = 0;
+    T.stuck = st; T.el = el; T.area = st ? st.el : el ? (s.area?.(ctx) || el) : null;
+    if (el || st) { T.lost = 0; }
+    else {
+      T.lost = T.lost || now;
+      // The item went away (a dialog was canceled, or something failed): go back to the last step still on screen
+      if (!s.stay && now > T.busy && now - T.lost > 600) {
+        for (let j = T.i - 1; j >= 0; j--) if (steps[j].find(ctx)) { T.i = j; T.lost = 0; T.el = steps[j].find(ctx); T.area = steps[j].area?.(ctx) || T.el; break; }
+      }
+    }
+    if (T.el && T.el !== T.scrolled) {
+      T.scrolled = T.el;
+      const r = T.el.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > innerHeight - 70) T.el.scrollIntoView({ block: "center" });
+    }
+    const waiting = now < T.busy && now > T.busy - 6500;
+    stepLbl.textContent = `Show Me · Step ${T.i + 1} of ${steps.length}`;
+    const cur = steps[T.i];
+    const text = T.stuck ? T.stuck.say
+      : waiting ? "One moment..."
+      : !T.el && T.lost && now - T.lost > 8000 ? "I can't find the next item on this screen. Tap Leave tour, then start it again from Help."
+      : !T.el ? "One moment..."
+      : typeof cur.say === "function" ? cur.say(ctx) : cur.say;
+    if (sayEl.textContent !== text) sayEl.textContent = text;
+  };
+
+  const box = (el, l, t, w, hh) => { el.style.cssText = w > 0 && hh > 0 ? `left:${l}px;top:${t}px;width:${w}px;height:${hh}px` : "display:none"; };
+  const paint = () => {
+    if (TOUR !== T) return;
+    T.raf = requestAnimationFrame(paint);
+    const vw = innerWidth, vh = innerHeight, pad = 6;
+    const rect = el => { if (!el || !el.isConnected || !tShown(el)) return null; const r = el.getBoundingClientRect();
+      return { l: Math.max(0, r.left - pad), t: Math.max(0, r.top - pad), r: Math.min(vw, r.right + pad), b: Math.min(vh, r.bottom + pad) }; };
+    const hole = rect(T.area), mark = T.stuck ? null : rect(T.el);
+    if (!hole || hole.r <= hole.l || hole.b <= hole.t) { box(shades[0], 0, 0, vw, vh); shades.slice(1).forEach(x => box(x, 0, 0, 0, 0)); box(blocker, 0, 0, 0, 0); }
+    else {
+      box(shades[0], 0, 0, vw, hole.t); box(shades[1], 0, hole.b, vw, vh - hole.b);
+      box(shades[2], 0, hole.t, hole.l, hole.b - hole.t); box(shades[3], hole.r, hole.t, vw - hole.r, hole.b - hole.t);
+      if (Date.now() < T.busy) box(blocker, hole.l, hole.t, hole.r - hole.l, hole.b - hole.t); else box(blocker, 0, 0, 0, 0);
+    }
+    if (mark) box(ring, mark.l, mark.t, mark.r - mark.l, mark.b - mark.t); else box(ring, 0, 0, 0, 0);
+    // The instruction sits off the dialog when there's room (above, below, then beside it), else next to the lit item
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, gap = 14;
+    const fitY = y => y >= 8 && y + bh <= vh - 8, fitX = x => x >= 8 && x + bw <= vw - 8;
+    const clampX = x => Math.min(Math.max(8, x), Math.max(8, vw - bw - 8)), clampY = y => Math.min(Math.max(8, y), Math.max(8, vh - bh - 8));
+    const hits = (y, r) => !!r && y < r.b + 4 && y + bh > r.t - 4;
+    const ax = mark || hole;
+    let x = ax ? clampX(ax.l) : Math.max(8, (vw - bw) / 2), y = null;
+    const dialog = hole && (!mark || hole.t < mark.t - 1 || hole.b > mark.b + 1);
+    if (dialog) {
+      y = [hole.t - gap - bh, hole.b + gap].find(fitY) ?? null;
+      if (y == null) {
+        const side = [hole.r + gap, hole.l - gap - bw].find(fitX);
+        if (side != null) { x = side; y = clampY((mark || hole).t); }
+      }
+    }
+    if (y == null && ax) y = [ax.b + gap, ax.t - gap - bh].find(fitY) ?? null;
+    if (y == null) y = [8, vh - bh - 8].find(v => !hits(v, ax)) ?? vh - bh - 8;
+    bubble.style.left = x + "px"; bubble.style.top = Math.max(8, y) + "px";
+  };
+
+  go(tour.at);
+  T.timer = setInterval(check, 150);
+  check(); paint();
 }
 
 /* ---------- Views ---------- */
