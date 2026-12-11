@@ -668,7 +668,9 @@ ul.plist small{display:block;color:var(--muted);font-size:13px;overflow:hidden;t
 .toast.bad{background:#FFDAD6;color:#410002}
 /* ---------- Show Me tours ---------- */
 .tours{display:grid;gap:8px;margin:-6px 0 18px}
-.smpick .smlbl{margin:10px 0 2px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#6B6B6B}
+.smpick .smgrp{border-top:1px solid #E6DED3}
+.smpick .smgrp:first-of-type{border-top:0}
+.smpick .smlbl{cursor:pointer;padding:9px 2px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#6B6B6B}
 .smpick .smrow{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .smpick .smrow:hover,.smpick .smrow:focus-visible{background:#F3EDE4}
 .smpick .smrow b{display:block;font-size:15px;line-height:1.25}
@@ -1191,7 +1193,9 @@ async function viewHelp() {
             next step's item shows up.
      tapped (optional) runs when they tap the item or send its form
      tick   (optional) runs on every check
-     stay   (optional) true keeps the tour on this step while its item is loading */
+     stay   (optional) true keeps the tour on this step while its item is loading
+     tap    (optional) true makes it a look-only step: tapping the lit item moves on and changes nothing
+     free   (optional) true for an open area (a list, a whole dialog) where they choose what to tap */
 const tShown = el => !!el && el.getClientRects().length > 0;
 const tFind = (sel, text) => [...document.querySelectorAll(sel)].find(el => tShown(el) && (text == null || el.textContent.trim() === text)) || null;
 const tModal = title => tFind(`.scrim .modal[aria-label="${title}"]`);
@@ -1324,6 +1328,299 @@ const TOURS = [{
     ].filter(Boolean);
   }
 }];
+/* ---------- More guided setups ----------
+   Written for someone brand new: each one starts on the home screen, says what the thing is, and walks
+   to the right page. If the person is already on the right page, the walking steps are skipped. */
+const tAtBoard = () => /^#\/(b|s)\//.test(location.hash) && tBoards() > 0;
+const tAtHome = () => /^#?\/?$/.test(location.hash);
+const tModalLike = re => [...document.querySelectorAll(".scrim .modal")].find(m => tShown(m) && re.test(m.getAttribute("aria-label") || "")) || null;
+const tSubmit = m => m?.querySelector('.mbtns button[type="submit"]') || null;
+const tToast = re => { const t = document.querySelector(".toast:not(.bad)"); return !!t && re.test(t.textContent); };
+// True once something has stayed true for a moment (pages take a second to load)
+const tHeld = (c, key, cond, ms = 1800) => { if (!cond) { c[key] = 0; return false; } c[key] = c[key] || Date.now(); return Date.now() - c[key] > ms; };
+const tRuns = () => isSuper() || isComm() || S.admin.size > 0;
+const tBlock = edit => [...document.querySelectorAll("section.block[data-board]")].find(b => tShown(b) && (!edit || b.querySelector(".sheet.edit"))) || null;
+const tMenuBtn = edit => tBlock(edit)?.querySelector('.bar .iconbtn[aria-label="Board menu"]') || null;
+const tDrawer = label => tFind(".drawer .ditem", label);
+const tTab = label => [...document.querySelectorAll("nav.tabbar a")].find(a => tShown(a) && a.textContent.trim() === label) || null;
+const tOption = (title, label) => [...(tModal(title)?.querySelectorAll(".plan") || [])].find(b => b.querySelector("b")?.textContent === label) || null;
+const tSent = c => () => { c.sent = true; };
+const tBad = c => { if (document.querySelector(".toast.bad")) c.sent = false; };
+const tStop = (msg, bad = true) => { endTour(); toast(msg, bad); };
+const tSignedIn = () => { if (S.session) return true; toast("Sign in first.", true); return false; };
+
+// Home screen -> a community. manage: it has to be one they run.
+function tToComm(c, manage) {
+  return [{
+    say: manage ? "This is your home screen. A community is your group, and it holds all of its boards. Tap the community you run."
+                : "This is your home screen. A community is your group, and it holds all of its boards. Tap your community.",
+    find: () => { const mine = [...document.querySelectorAll(".cgrid a")].filter(a => tShown(a) && (!manage || canManage((a.getAttribute("href") || "").slice(4))));
+      return mine.length === 1 ? mine[0] : tFind(".cgrid"); },
+    done: () => /^#\/(c|w|s|b)\//.test(location.hash),
+    tick: () => { if (tHeld(c, "noComm", tAtHome() && !tFind(".cgrid") && !!document.querySelector("main h2"), 2500))
+      tStop(manage ? "No community is on your home screen yet. Run Build a community and add a board first." : "You're not in a community yet. Run Join a community with a code first."); }
+  }];
+}
+const tGuardManage = c => { const id = tOnComm(); if (id && !canManage(id)) { toast("You don't run that one. Pick a community you run.", true); go("#/"); } };
+// Home screen -> community -> game week -> a board. edit: it has to be a board they can fill in.
+function tToBoard(c) {
+  return [...tToComm(c, false),
+    { say: "This is your community. Boards are kept by game week. Tap a game week, or a board under Up next.",
+      find: () => tFind(".upnext") || tFind(".wcard a") || tFind("main ul.list"), free: true,
+      done: () => /^#\/(w|s|b)\//.test(location.hash),
+      tick: () => { if (tHeld(c, "noWeeks", !!tOnComm() && !tFind(".upnext") && !tFind(".wcard a") && !tFind("main ul.list") && !!document.querySelector("main .empty, main .league"), 2500))
+        tStop("There are no boards here yet. Run Add a game week and a board first."); } },
+    { say: "This is the game week. Each row is one board. Tap Open board.", find: () => tFind("main a.grow"), done: tAtBoard,
+      tick: () => { if (tHeld(c, "noBoards", /^#\/(w|s)\//.test(location.hash) && tBoards() === 0 && !tFind("main a.grow") && !!document.querySelector("main .empty"))) {
+        toast("No boards in there yet. Pick another one.", true); history.back(); } } }];
+}
+const tGuardEdit = c => { if (tHeld(c, "noEdit", tAtBoard() && !tBlock(true))) {
+  if (tRuns()) { toast("That board is locked, or it isn't yours to fill in. Pick an open board.", true); history.back(); }
+  else tStop("That board is locked, so nothing on it can change."); } };
+// Where a setup starts
+function tPrepBoard(c, edit) {
+  if (!tSignedIn()) return false;
+  if (tAtBoard()) return true;
+  if (edit && !tRuns()) {
+    if (!S.helper?.size) { toast("You don't have a board to fill in yet. An admin has to add you as a helper first.", true); return false; }
+    c.at = "#/b/" + [...S.helper][0]; return true;
+  }
+  c.at = "#/"; return true;
+}
+function tPrepComm(c) {
+  if (!tSignedIn()) return false;
+  if (!(tOnComm() && canManage(tOnComm()))) c.at = "#/";
+  return true;
+}
+const tAt = c => c.at || null;
+// A dialog they finish on their own: lit as a whole, done once it has been open and is closed again
+const tDialogStep = (c, say, get) => ({ say, find: get, free: true, tick: () => { if (get()) c.seen = true; }, done: () => !!c.seen && !get() });
+
+TOURS.push(
+  /* ===== Players ===== */
+  { id: "join-code", guide: "player", at: "#/", title: "Join a community with a code", blurb: "Use the one-time code an admin gave you.",
+    prep: tSignedIn,
+    intro: () => ["You need the one-time code an admin gave you. Each code works once.", "No code? Run Ask to join a community instead.", "One item lights up at a time. Tap it to move on."],
+    outro: () => ["You're in. This is your community's page.", "Next, run Read a board to learn how a board works, or Save my squares to keep the same square every week."],
+    steps: c => [
+      { say: "This is your home screen. Tap the menu button (three lines).", find: () => tFind(".menuwrap .iconbtn") },
+      { say: "Tap Use an access code.", find: () => tDrawer("Use an access code") },
+      { say: "Type the code the admin gave you.", find: () => tField("Use an access code", "code"), area: () => tModal("Use an access code"),
+        done: () => { const el = tField("Use an access code", "code"); return !!el && tTyped(el); } },
+      { say: "Tap Use code.", find: () => tOk("Use an access code"), area: () => tModal("Use an access code"),
+        done: () => !tModal("Use an access code") && /^#\/(c|p)\//.test(location.hash) }] },
+
+  { id: "ask-join", guide: "player", at: "#/", title: "Ask to join a community", blurb: "Find a community and send its admins a request.",
+    prep: tSignedIn,
+    intro: () => ["No invite link or code? You can ask to join. The community's admins get your request and have 7 days to answer.", "One item lights up at a time. Tap it to move on."],
+    outro: () => ["Your request is sent.", "You'll see the admins' answer on your home screen the next time you open the app."],
+    steps: c => [
+      { say: "This is your home screen. Type the name of the community you want in this box.", find: () => tFind('input.search[aria-label="Find a community"]'),
+        done: () => !!tFind("main ul.list .btn.primary", "Ask to join") },
+      { say: "Tap Ask to join next to the community.", find: () => { const b = [...document.querySelectorAll("main ul.list .btn.primary")].filter(x => tShown(x) && x.textContent.trim() === "Ask to join");
+          return b.length === 1 ? b[0] : b.length ? b[0].closest("ul") : null; } },
+      { say: "Add a short note so the admins know who you are. The note is optional. Then tap Send request.",
+        find: () => tSubmit(tModalLike(/^Ask to join /)), area: () => tModalLike(/^Ask to join /), tapped: tSent(c), tick: () => tBad(c),
+        done: () => !!c.sent && !tModalLike(/^Ask to join /) }] },
+
+  { id: "read-board", guide: "player", at: tAt, title: "Read a board", blurb: "Learn the teams, squares, numbers and points.",
+    prep: c => tPrepBoard(c, false),
+    intro: () => ["A squares board is a 10 by 10 grid for one game. This walks you around a real board.", "Each part lights up. Tap it to go to the next part. Nothing on the board changes."],
+    outro: () => ["That's the whole board.", "Scores come in on their own from ESPN during the game, and winning squares are marked for you."],
+    steps: c => { const part = sel => () => tBlock(false)?.querySelector(sel) || null; return [...tToBoard(c),
+      { tap: true, say: "This team runs across the top of the board. Tap it to go on.", find: part(".tlabel") },
+      { tap: true, say: "This team runs down the left side. Tap it to go on.", find: part(".slabel") },
+      { tap: true, say: "The board has 100 squares. Each one shows its number in the corner and the name of who has it. Tap this square to go on.", find: part(".sq") },
+      { tap: true, say: "These boxes hold the numbers 0 to 9, across the top and down the side. They are drawn when the board locks, 15 minutes before kickoff. Tap one to go on.", find: part(".num") },
+      { tap: true, say: "This is how many points each square costs, and whether the board wins straight or both ways. Tap it to go on.", find: part(".shead .price") },
+      { tap: true, say: "These are the points for each quarter and the final. At the end of a quarter, take the last digit of each team's score. The square where those two numbers meet wins. Tap here to finish.", find: part(".pay") }]; } },
+
+  { id: "share-board", guide: "player", at: tAt, title: "Share a board", blurb: "Copy a board's link to send to someone.",
+    prep: c => tPrepBoard(c, false),
+    intro: () => ["Every board has its own link. Anyone can open it to look, with no login.", "One item lights up at a time. Tap it to move on."],
+    outro: () => ["The link is copied. Paste it into a text or an email.", "The same menu has Save image, which saves a picture of the board."],
+    steps: c => [...tToBoard(c),
+      { say: "This is the board. Tap its menu button (three lines).", find: () => tMenuBtn(false) },
+      { say: "Tap Copy link.", find: () => tDrawer("Copy link"), tapped: tSent(c), done: () => !!c.sent }] },
+
+  { id: "my-squares", guide: "player", at: "#/", title: "Save my squares", blurb: "Keep the same square on every new board.",
+    prep: tSignedIn,
+    intro: () => ["A saved square is yours on every new board in that league. You pick it once and it fills in each time.", "What you save is real. You can change or remove it later on the same page."],
+    outro: () => ["Your square is saved. It fills in on every new board in that league. Boards already made don't change.", "Come back to My profile any time to change it."],
+    steps: c => { const on = () => document.querySelector(".sqgrid .mtog.on")?.closest(".sqleague") || null; return [
+      { say: "This is your home screen. Tap your name at the top.", find: () => tFind(".top .whoname") },
+      { say: "Tap My profile and squares.", find: () => tDrawer("My profile and squares") },
+      { say: "Each league has its own switch. Turn on the switch for the league you play.", find: () => tFind(".sqgrid"), free: true, done: () => !!on(),
+        tick: () => { if (tHeld(c, "noSq", /^#\/me/.test(location.hash) && !tFind(".sqgrid") && !!document.querySelector("main .empty"), 2500)) tStop("You're not in a community yet. Run Join a community with a code first."); } },
+      { say: "Pick your square number from this list. Squares someone else has are marked taken.", find: () => on()?.querySelector(".sqfields select") || null,
+        done: () => !!on()?.querySelector(".sqfields select")?.value },
+      { say: "The name next to it is what shows in your square. Change it if you want. Then tap Save.", find: () => on()?.querySelector(".actions .btn.primary") || null, area: on,
+        tick: () => { if (tToast(/squares saved$/)) c.saved = true; }, done: () => !!c.saved }]; } },
+
+  /* ===== Helpers ===== */
+  { id: "name-square", guide: "helper", at: tAt, title: "Put a name in a square", blurb: "Give a square to someone on an open board.",
+    prep: c => tPrepBoard(c, true),
+    intro: () => ["When someone takes a square, their name goes in it. You do that here.", "This puts a real name on a real board. To take it back out, tap the square and choose Clear square."],
+    outro: () => ["The name is in the square.", "Do the same for each person. To clear one, tap the square and choose Clear square. Names can't change after the board locks."],
+    steps: c => [...tToBoard(c),
+      { say: "This board is open, so names can still go in. Tap an empty square.", tick: () => tGuardEdit(c),
+        find: () => { const sq = [...(tBlock(true)?.querySelectorAll(".sq") || [])]; return sq.find(x => !x.querySelector(".nm")?.textContent.trim()) || sq[0] || null; } },
+      { say: "Type the name of the person who gets this square.", find: () => tModalLike(/^Square \d+$/)?.querySelector('[name="name"]') || null, area: () => tModalLike(/^Square \d+$/),
+        done: () => { const el = tModalLike(/^Square \d+$/)?.querySelector('[name="name"]'); return !!el && tTyped(el); } },
+      { say: "Tap Save name.", find: () => tSubmit(tModalLike(/^Square \d+$/)), area: () => tModalLike(/^Square \d+$/), tapped: tSent(c), tick: () => tBad(c),
+        done: () => !!c.sent && !tModalLike(/^Square \d+$/) }] },
+
+  { id: "draw-number", guide: "helper", at: tAt, title: "Enter a drawn number", blurb: "Type in a number your group drew by hand.",
+    prep: c => tPrepBoard(c, true),
+    intro: () => ["You don't have to do this. When a board locks, any blank numbers are drawn for you.", "Use it only if your group draws numbers by hand. This puts a real number on a real board. To undo it, tap the box and save it blank."],
+    outro: () => ["The number is saved.", "Do the same for the other boxes, or leave them blank and they are drawn when the board locks."],
+    steps: c => { const box = () => tModalLike(/: box \d+$/); return [...tToBoard(c),
+      { say: "These boxes across the top and down the side hold the numbers 0 to 9. Tap a number box.", tick: () => tGuardEdit(c),
+        find: () => { const n = [...(tBlock(true)?.querySelectorAll(".num") || [])]; return n.find(x => !x.textContent.trim()) || n[0] || null; } },
+      { say: "Type the number that was drawn for this box, 0 to 9.", find: () => box()?.querySelector('[name="n"]') || null, area: box,
+        done: () => { const el = box()?.querySelector('[name="n"]'); return !!el && el.value !== "" && tTyped(el, 700); } },
+      { say: "Tap Save number.", find: () => tSubmit(box()), area: box, tapped: tSent(c), tick: () => tBad(c), done: () => !!c.sent && !box() }]; } },
+
+  { id: "scores", guide: "helper", at: tAt, title: "Enter scores", blurb: "Type the scores, or pull them from ESPN.",
+    prep: c => tPrepBoard(c, true),
+    intro: () => ["Scores usually come in on their own from ESPN. This shows where to type them when they don't.", "Saving scores here is real. You can tap Cancel on the last step to leave them alone."],
+    outro: () => ["That's where scores live.", "Typing scores turns ESPN off for that board until you tap Pull from ESPN again."],
+    steps: c => [...tToBoard(c),
+      { say: "This is the board. Tap its menu button (three lines).", find: () => tMenuBtn(true), tick: () => tGuardEdit(c) },
+      { say: "Tap Scores.", find: () => tDrawer("Scores") },
+      tDialogStep(c, "Type each team's total score at the end of each quarter, then tap Save scores. If you see Pull from ESPN, tap that and the scores fill in on their own. Tap Cancel to leave them alone.", () => tModal("Scores"))] },
+
+  /* ===== Community admins ===== */
+  { id: "week-board", guide: "admin", at: tAt, title: "Add a game week and a board", blurb: "Add a week, a game day and a board to a community you run.",
+    prep: c => { if (!tPrepComm(c)) return false; c.mode = ""; if (!tRuns()) { toast("You don't run a community yet. Ask a Commissioner for a creator invite link.", true); return false; } c.at = tOnComm() ? null : "#/"; return true; },
+    intro: () => ["Boards are kept in this order: community, game week, game day, board. You'll make one of each.", "Everything you make is real and stays. The board counts toward your plan."],
+    outro: c => TOURS[0].outro(c), stuck: () => TOURS[0].stuck(),
+    steps: c => { const all = TOURS[0].steps(c); return [...tToComm(c, true), ...all.slice(1)]; } },
+
+  { id: "invite-players", guide: "admin", at: tAt, title: "Invite players", blurb: "Get the link that lets people join your community.",
+    prep: tPrepComm,
+    intro: () => ["Players join your community with an invite link. It's the same link every time, and anyone who opens it and signs in is added.", "One item lights up at a time. Tap it to move on."],
+    outro: () => ["The invite link is copied, with a short description in front of it.", "Paste it into a text or an email. To turn the link off or make a new one, open the Players tab."],
+    steps: c => { const ask = "Turn on the invite link?"; return [...tToComm(c, true),
+      { say: "This is your community. Tap Invite.", find: () => tFind(".chead .btn.primary", "Invite"), tick: () => tGuardManage(c) },
+      { say: () => tModal(ask) ? "The invite link is turned off right now. Tap Turn on so people can use it." : "Tap Players. That's the link anyone can use to join.",
+        find: () => tOk(ask) || tOption("Invite", "Players"), area: () => tModal(ask) || tModal("Invite"), tapped: tSent(c), tick: () => tBad(c),
+        done: () => !!c.sent && !tModal("Invite") && !tModal(ask) }]; } },
+
+  { id: "one-code", guide: "admin", at: tAt, title: "Give someone a one-time code", blurb: "Make a code that lets one person join.",
+    prep: tPrepComm,
+    intro: () => ["A one-time code lets one person into your community. It works once, then stops.", "This makes a real code. If nobody uses it, nothing happens."],
+    outro: () => ["That's a one-time code.", "The person signs in, taps the menu button on their home screen, chooses Use an access code, and types it in."],
+    steps: c => [...tToComm(c, true),
+      { say: "This is your community. Tap Invite.", find: () => tFind(".chead .btn.primary", "Invite"), tick: () => tGuardManage(c) },
+      { say: "Tap One person, one-time code.", find: () => tOption("Invite", "One person, one-time code"), area: () => tModal("Invite") },
+      tDialogStep(c, "This is the code. Write it down or tap Copy message to copy it with instructions. Then tap Done.", () => tModal("One-time code"))] },
+
+  { id: "save-square", guide: "admin", at: tAt, title: "Save a square for someone", blurb: "Give a player the same square on every new board.",
+    prep: tPrepComm,
+    intro: () => ["A saved square belongs to one person on every new board in a league. They don't need a login.", "This saves a real square. You can remove it on the same page."],
+    outro: () => ["The square is saved. Their name fills in on every new board in that league. Boards already made don't change.", "To stop saving it, tap Remove next to the square."],
+    steps: c => { const M = "Add saved square"; return [...tToComm(c, true),
+      { say: "This is your community. Tap Players at the bottom.", find: () => tTab("Players"), done: () => /\/players$/.test(location.hash), tick: () => tGuardManage(c) },
+      { say: "This page has your invite link, your players and their saved squares. Tap Add saved square.", find: () => tFind("main .actions .btn.primary", M) },
+      { say: "Pick the league at the top. Then type the square number, 1 to 100.", find: () => tField(M, "square"), area: () => tModal(M),
+        done: () => { const el = tField(M, "square"); return !!el && Number(el.value) >= 1 && Number(el.value) <= 100 && tTyped(el, 800); } },
+      { say: "Type the name that should show in the square.", find: () => tField(M, "name"), area: () => tModal(M),
+        done: () => { const el = tField(M, "name"); return !!el && tTyped(el); } },
+      { say: "Tap Save square.", find: () => tOk(M), area: () => tModal(M), tapped: tSent(c), tick: () => tBad(c), done: () => !!c.sent && !tModal(M) }]; } },
+
+  { id: "join-requests", guide: "admin", at: tAt, title: "Answer a join request", blurb: "Approve or deny someone who asked to join.",
+    prep: tPrepComm,
+    intro: () => ["People without an invite can ask to join your community. You approve or deny each one. A request runs out after 7 days.", "Your answer is real. It settles the request for every admin."],
+    outro: () => ["That request is answered.", "The person sees your answer on their home screen. A red number on your menu button tells you when more are waiting."],
+    steps: c => { const asks = () => [...document.querySelectorAll("main .person .actions .btn.primary")].filter(b => tShown(b) && b.textContent.trim() === "Approve"); return [...tToComm(c, true),
+      { say: "This is your community. Tap Players at the bottom.", find: () => tTab("Players"), done: () => /\/players$/.test(location.hash), tick: () => tGuardManage(c) },
+      { say: "This person asked to join. Their note, if they wrote one, is under their name. Tap Approve to let them in, or Deny.",
+        find: () => asks()[0]?.closest(".person") || null, free: true,
+        tick: () => { const n = asks().length; if (n && c.asks == null) c.asks = n;
+          if (c.asks == null && tHeld(c, "noAsks", /\/players$/.test(location.hash) && !n && !!tFind("main .actions .btn.primary", "Add saved square"), 1500))
+            tStop("Nobody is waiting to join right now. When someone asks, they show up at the top of this Players page.", false); },
+        done: () => c.asks != null && asks().length < c.asks }]; } },
+
+  { id: "add-helper", guide: "admin", at: tAt, title: "Add a helper to a board", blurb: "Let someone fill in one board for you.",
+    prep: c => tPrepBoard(c, true),
+    intro: () => ["A helper can fill in names, numbers and scores on one board, and lock it. They can't touch anything else.", "The person needs their own login first. Have the email they sign in with."],
+    outro: () => ["They're a helper on this board.", "Send them the board's link. To take them off, tap Remove next to their name."],
+    steps: c => { const M = "Add helper"; return [...tToBoard(c),
+      { say: "This is the board. Tap its menu button (three lines).", find: () => tMenuBtn(true), tick: () => tGuardEdit(c) },
+      { say: "Tap Helpers.", find: () => tDrawer("Helpers") },
+      { say: "Helpers for this board are listed here. Tap Add helper.", find: () => tFind("section.block .actions .btn.primary", M) },
+      { say: "Type the email they use to sign in.", find: () => tField(M, "email"), area: () => tModal(M), done: () => { const el = tField(M, "email"); return !!el && /.+@.+\..+/.test(el.value) && tTyped(el); } },
+      { say: "Tap Add helper.", find: () => tOk(M), area: () => tModal(M), tick: () => { if (tToast(/^Helper added$/)) c.added = true; }, done: () => !!c.added }]; } },
+
+  { id: "edit-board", guide: "admin", at: tAt, title: "Change a board's details", blurb: "Fix the teams, colors, points or how it wins.",
+    prep: c => tPrepBoard(c, true),
+    intro: () => ["Everything you entered when you made the board can be changed until it locks.", "Saving a change is real. You can tap Cancel on the last step to leave the board alone."],
+    outro: () => ["That's where a board's details live.", "After a board locks, only a Commissioner or the Board Master can change them."],
+    steps: c => [...tToBoard(c),
+      { say: "This is the board. Tap its menu button (three lines).", find: () => tMenuBtn(true), tick: () => tGuardEdit(c) },
+      { say: "Tap Edit details.", find: () => tDrawer("Edit details") },
+      tDialogStep(c, "These are the board's details: teams, colors, kickoff line, points and how it wins. Change what you need and tap Save details, or tap Cancel.", () => tModal("Edit details"))] },
+
+  { id: "share-boards", guide: "admin", at: tAt, title: "Share boards with players", blurb: "Copy one link that opens a whole game week or game day.",
+    prep: tPrepComm,
+    intro: () => ["You don't have to send boards one at a time. One link can open a whole game week or game day.", "One item lights up at a time. Tap it to move on."],
+    outro: () => ["The link is copied, with a short description in front of it.", "Paste it into a text or an email. Players can look without a login."],
+    steps: c => { const copyBtn = () => tFind("main .actions .btn", "Copy week link") || tFind("main .actions .btn", "Copy set link"); return [...tToComm(c, true),
+      { say: "This is your community. Tap a game week, or the game day under Up next.", find: () => tFind(".upnext a.day") || tFind(".wcard a"), done: () => /^#\/(w|s)\//.test(location.hash),
+        tick: () => { tGuardManage(c); if (tHeld(c, "noWeeks", !!tOnComm() && !tFind(".upnext a.day") && !tFind(".wcard a") && !!document.querySelector("main .league"), 2500)) tStop("There are no game weeks here yet. Run Add a game week and a board first."); } },
+      { say: "Tap the Copy link button. Everyone who opens that link sees every board in here.", find: copyBtn, tapped: tSent(c), done: () => !!c.sent }]; } },
+
+  { id: "pick-plan", guide: "admin", at: tAt, title: "Pick a plan", blurb: "See the plans and where you pay for boards.",
+    prep: tPrepComm,
+    intro: () => ["The person who created a community pays for its boards. This shows you the plans and where to buy one.", "Nothing is charged unless you tap a plan and finish paying on Stripe. You can tap Close on the last step."],
+    outro: () => ["That's the plan picker.", "To see what you already have, change your card or cancel, tap your name at the top and choose Plans and billing."],
+    steps: c => { const picker = () => [...document.querySelectorAll(".scrim .modal")].find(m => tShown(m) && m.querySelector(".plans")) || null; return [...tToComm(c, true),
+      { say: "This is your community. Tap Plan at the bottom.", find: () => tTab("Plan"), done: () => /\/plan$/.test(location.hash),
+        tick: () => { tGuardManage(c); if (tHeld(c, "noPlan", !!tOnComm() && !!tTab("Squares") && !tTab("Plan"))) tStop("Only the person who created this community sees its Plan tab."); } },
+      { say: "This page shows who pays for this community. Tap Pick a plan.", find: () => tFind("main .actions .btn.primary", "Pick a plan"),
+        tick: () => { if (tHeld(c, "noBuy", /\/plan$/.test(location.hash) && !tFind("main .actions .btn.primary", "Pick a plan") && !picker() && !!document.querySelector("main .seclbl"), 2500))
+          tStop("There's nothing to buy here. This community is already covered, or someone else is its creator.", false); } },
+      tDialogStep(c, "These are the plans. Pick the sport if it asks, check the box to agree, then tap a plan to pay on Stripe's secure checkout. Or tap Close to decide later.", picker)]; } },
+
+  /* ===== Commissioners ===== */
+  { id: "add-admin", guide: "commissioner", at: tAt, title: "Add an admin to a community", blurb: "Let someone run a community's boards.",
+    prep: tPrepComm,
+    intro: () => ["A community admin sets up the weeks, game days and boards for one community.", "This is real: the person you tap becomes an admin right away. You can remove them on the same page. They need a login first."],
+    outro: () => ["They're an admin of this community now.", "They'll see a message about it the next time they open the app. To take them off, tap Remove next to their name."],
+    steps: c => [...tToComm(c, true),
+      { say: "This is the community. Tap Admins at the bottom.", find: () => tTab("Admins"), done: () => /\/admins$/.test(location.hash), tick: () => tGuardManage(c) },
+      { say: "Everyone who runs this community is listed here. Tap Add admin.", find: () => tFind("main .actions .btn", "Add admin") },
+      { say: "Tap the person you want to make an admin. Use the search box to find them by name or email.", find: () => tModal("Add admin"), free: true,
+        tick: () => { if (tToast(/ is now an admin$/)) c.added = true; }, done: () => !!c.added }] },
+
+  { id: "invite-creator", guide: "commissioner", at: "#/", title: "Invite someone to start a community", blurb: "Make the one-time link a new creator needs.",
+    prep: tSignedIn,
+    intro: () => ["Nobody can start a community on their own. A Commissioner sends them a one-time link. They open it, name their community and become its creator.", "This makes a real link. Only send it to the person it's for."],
+    outro: () => ["The link is copied, with a short description in front of it.", "Send it to the person. It works once. Their community starts on the free package."],
+    steps: c => { const M = "Invite a community creator", O = "Someone to start their own community"; return [
+      { say: "This is your home screen. Tap the menu button (three lines).", find: () => tFind(".menuwrap .iconbtn") },
+      { say: "Tap Invite.", find: () => tDrawer("Invite") },
+      { say: `Tap ${O}.`, find: () => tOption("Invite", O), area: () => tModal("Invite") },
+      { say: "Type who the link is for, so you can tell your links apart later. Only Commissioners see this.", find: () => tField(M, "note"), area: () => tModal(M),
+        done: () => { const el = tField(M, "note"); return !!el && tTyped(el); } },
+      { say: "Check the box to agree.", find: () => tModal(M)?.querySelector("label.ack") || null, area: () => tModal(M), done: () => !!tModal(M)?.querySelector("label.ack input")?.checked },
+      { say: "Tap Make link.", find: () => tOk(M), area: () => tModal(M), tapped: tSent(c), tick: () => tBad(c), done: () => !!c.sent && !tModal(M) }]; } },
+
+  { id: "admin-requests", guide: "commissioner", at: "#/", title: "Answer an admin request", blurb: "Approve or deny someone who asked to run a community.",
+    async prep(c) { if (!tSignedIn()) return false;
+      let n = 0; try { n = (must(await sb.rpc("owner_requests")) || []).length; } catch { /* treated as none */ }
+      if (!n) { toast("No admin requests are waiting right now. When someone asks, your menu button shows a red number.", false); return false; }
+      return true; },
+    intro: () => ["People can ask to run a community. A Commissioner approves or denies each request.", "Your answer is real. An approved person becomes an admin of that community."],
+    outro: () => ["That request is answered.", "The person sees a message about it the next time they open the app."],
+    steps: c => { const asks = () => [...document.querySelectorAll("main .person .actions .btn.primary")].filter(b => tShown(b) && b.textContent.trim() === "Approve"); return [
+      { say: "This is your home screen. The red number means something is waiting on you. Tap the menu button (three lines).", find: () => tFind(".menuwrap .iconbtn") },
+      { say: "Tap Admin requests.", find: () => [...document.querySelectorAll(".drawer .ditem")].find(b => tShown(b) && /^Admin requests/.test(b.textContent.trim())) || null },
+      { say: "This shows who is asking, which community, and their note. Tap Approve or Deny.", find: () => asks()[0]?.closest(".person") || null, free: true,
+        tick: () => { const n = asks().length; if (n && c.asks == null) c.asks = n; }, done: () => c.asks != null && asks().length < c.asks && !tFind(".scrim .modal") }]; } }
+);
+
 function toursForMe() {
   if (!S.session) return [];
   const ids = guidesForMe().map(g => g.id);
@@ -1344,9 +1641,10 @@ function showMeMenu() {
     h("div", { class: "modal smpick", role: "dialog", "aria-modal": "true", "aria-label": "Show Me" },
       h("h3", {}, "Show Me"),
       h("p", {}, "Pick a guided setup. You do each step yourself, and what you make is real."),
-      tourGroups().map(g => [h("div", { class: "smlbl" }, g.label),
+      tourGroups().map((g, i) => h("details", { class: "smgrp", open: i === 0 },
+        h("summary", { class: "smlbl" }, `${g.label} (${g.tours.length})`),
         g.tours.map(t => h("button", { type: "button", class: "smrow", onclick: () => { close(); startTour(t); } },
-          h("b", {}, t.title), h("small", {}, t.blurb)))]),
+          h("b", {}, t.title), h("small", {}, t.blurb))))),
       h("div", { class: "mbtns" }, btn("Close", close))));
   document.body.append(scrim);
   document.addEventListener("keydown", onKey);
@@ -1397,10 +1695,12 @@ async function startTour(tour) {
     if (await tourCard({ title: "Done", lines: tour.outro(ctx), ok: "Back to Help", cancel: "Stay here" })) go("#/help");
   };
   // They did the step: hold the screen while the app works, so nothing gets tapped twice
-  const acted = () => { T.busy = Date.now() + 7000; try { steps[T.i].tapped?.(ctx, T.el); } catch { /* keep going */ } };
+  const acted = () => { T.busy = Date.now() + 7000; T.actedEl = T.el; try { steps[T.i].tapped?.(ctx, T.el); } catch { /* keep going */ } };
   T.onClick = e => {
     if (TOUR !== T || !T.el || T.stuck || !T.el.contains(e.target)) return;
-    if (T.el.matches("input,select,textarea,label,.cgrid")) return;          // fields: the step's own check decides
+    // Look-only step: the tap moves the setup on and never reaches the app
+    if (steps[T.i].tap) { e.preventDefault(); e.stopPropagation(); T.tapped = T.i; return; }
+    if (steps[T.i].free || T.el.matches("input,select,textarea,label,.cgrid")) return;   // fields and open areas: the step's own check decides
     if (T.el.matches('button[type="submit"]') && T.el.form) return;          // forms: wait for the form to really send
     acted();
   };
@@ -1420,7 +1720,7 @@ async function startTour(tour) {
       const s = steps[T.i], next = steps[T.i + 1];
       try { s.tick?.(ctx); } catch { /* keep going */ }
       if (TOUR !== T) return;
-      const finished = s.done ? !!s.done(ctx) : !!(next && next.find(ctx));
+      const finished = s.tap ? T.tapped === T.i : s.done ? !!s.done(ctx) : !!(next && next.find(ctx));
       if (!finished) break;
       T.i++; T.busy = 0; T.lost = 0;
       if (T.i >= steps.length) return finish();
@@ -1430,6 +1730,7 @@ async function startTour(tour) {
     const el = st ? null : s.find(ctx);
     if (st || document.querySelector(".toast.bad")) T.busy = 0;
     T.stuck = st; T.el = el; T.area = st ? st.el : el ? (s.area?.(ctx) || el) : null;
+    if (el && T.actedEl && el !== T.actedEl) T.busy = 0;   // something new is lit: let them tap it
     if (el || st) { T.lost = 0; }
     else {
       T.lost = T.lost || now;
@@ -1476,7 +1777,7 @@ async function startTour(tour) {
     const hits = (y, r) => !!r && y < r.b + 4 && y + bh > r.t - 4;
     const ax = mark || hole;
     let x = ax ? clampX(ax.l) : Math.max(8, (vw - bw) / 2), y = null;
-    const dialog = hole && (!mark || hole.t < mark.t - 1 || hole.b > mark.b + 1);
+    const dialog = hole && (!mark || !!steps[T.i]?.free || hole.t < mark.t - 1 || hole.b > mark.b + 1);
     if (dialog) {
       y = [hole.t - gap - bh, hole.b + gap].find(fitY) ?? null;
       if (y == null) {
@@ -1485,11 +1786,12 @@ async function startTour(tour) {
       }
     }
     if (y == null && ax) y = [ax.b + gap, ax.t - gap - bh].find(fitY) ?? null;
-    if (y == null) y = [8, vh - bh - 8].find(v => !hits(v, ax)) ?? vh - bh - 8;
+    if (y == null) y = [8, vh - bh - 8].find(v => !hits(v, ax)) ?? (steps[T.i]?.free ? 8 : vh - bh - 8);
     bubble.style.left = x + "px"; bubble.style.top = Math.max(8, y) + "px";
   };
 
-  go(tour.at);
+  const at = typeof tour.at === "function" ? tour.at(ctx) : tour.at;
+  if (at) go(at);
   T.timer = setInterval(check, 150);
   check(); paint();
 }
