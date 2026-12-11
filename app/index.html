@@ -667,7 +667,12 @@ ul.plist small{display:block;color:var(--muted);font-size:13px;overflow:hidden;t
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:60;max-width:90vw}
 .toast.bad{background:#FFDAD6;color:#410002}
 /* ---------- Show Me tours ---------- */
-.tours{display:grid;gap:8px;margin:0 0 18px}
+.tours{display:grid;gap:8px;margin:-6px 0 18px}
+.smpick .smlbl{margin:10px 0 2px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#6B6B6B}
+.smpick .smrow{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.smpick .smrow:hover,.smpick .smrow:focus-visible{background:#F3EDE4}
+.smpick .smrow b{display:block;font-size:15px;line-height:1.25}
+.smpick .smrow small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .helptop .showme{border:0;font-family:inherit;line-height:inherit;cursor:pointer}
 .tourcard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);box-shadow:var(--card-edge)}
 .tourcard b{display:block}
@@ -1144,7 +1149,16 @@ async function viewHelp() {
   const pick = h("select", { class: "search", "aria-label": "Pick a guide", onchange: () => showGuide() },
     h("option", { value: "" }, "Pick a guide"),
     list.map(g => h("option", { value: g.id }, `${g.title} · ${g.who}`)));
-  const tours = toursForMe();
+  // Show Me: pick a guided setup from the dropdown, then start it from the card under it
+  const tourSets = tourGroups(), tourBox = h("div");
+  const tourPick = h("select", { class: "search", "aria-label": "Pick a guided setup", onchange: () => {
+      const t = TOURS.find(x => x.id === tourPick.value);
+      tourBox.replaceChildren(...(t ? [h("div", { class: "tours" }, h("div", { class: "tourcard" },
+        h("div", {}, h("b", {}, t.title), h("div", { class: "meta" }, t.blurb)),
+        btn("Show me", () => startTour(t), "primary")))] : []));
+    } },
+    h("option", { value: "" }, "Pick a guided setup"),
+    tourSets.map(g => h("optgroup", { label: g.label }, g.tours.map(t => h("option", { value: t.id }, t.title)))));
   const showGuide = () => {
     const g = list.find(x => x.id === pick.value);
     guideBox.replaceChildren(...(g ? [h("div", { class: "panel", style: "margin:0 0 12px" },
@@ -1154,10 +1168,7 @@ async function viewHelp() {
     h("h1", {}, "Help"),
     h("div", { class: "actions" }, h("a", { class: "btn", href: "#/contact" }, S.session ? "Report an issue" : "Contact us")),
     h("p", { class: "legal", style: "margin:-6px 0 14px" }, LEGAL_LINKS()),
-    tours.length ? [h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Show Me"),
-      h("div", { class: "tours" }, tours.map(t => h("div", { class: "tourcard" },
-        h("div", {}, h("b", {}, t.title), h("div", { class: "meta" }, t.blurb)),
-        btn("Show me", () => startTour(t), "primary"))))] : null,
+    tourSets.length ? [h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Show Me"), tourPick, tourBox] : null,
     search, results,
     h("p", { class: "seclbl", style: "margin:0 0 6px" }, "Hot topics"),
     h("div", { class: "hot" }, hot.map(id => h("button", { type: "button", onclick: () => openTopic(id) }, byId.get(id).x.h))),
@@ -1219,18 +1230,18 @@ const TOURS = [{
     c.mode
       ? "Everything you make is real and stays: the community, the game week, the game day and the board. The board counts toward your plan."
       : "Everything you make is real and stays: the game week, the game day and the board. The board counts toward your plan.",
-    !c.mode && "This login can't start a new community. That takes a Commissioner's invite link or the Unlimited Communities plan. So this tour starts in a community you already run."
+    !c.mode && "This login can't start a new community. That takes a Commissioner's invite link or the Unlimited Communities plan. So this guided setup starts in a community you already run."
   ],
   outro: c => [
     `Your board is made${c.name ? ` in ${c.name}` : ""}.`,
     "Next, tap a square to put a name in it. To bring in players, open the community and tap Invite.",
-    "Show Me tours are on the Help page."
+    "More guided setups are under Show me, next to Help."
   ],
   // Something else came up in place of the next step: the plan picker
   stuck() {
     const m = tFind(".scrim .modal");
     return m && m.querySelector(".plans")
-      ? { el: m, say: "This board needs a plan. Pick one here to keep going. Paying takes you to Stripe and ends this tour. Or tap Close, then Leave tour." }
+      ? { el: m, say: "This board needs a plan. Pick one here to keep going. Paying takes you to Stripe and ends this guided setup. Or tap Close, then Leave setup." }
       : null;
   },
   steps(c) {
@@ -1319,10 +1330,27 @@ function toursForMe() {
   return TOURS.filter(t => ids.includes(t.guide));
 }
 
-// Show me button (next to Help): pick a tour from any page
+// Guided setups grouped by who they are for, the person's own role first
+const TOUR_GROUPS = [["commissioner", "Commissioners"], ["admin", "Community admins"], ["helper", "Helpers"], ["player", "Players"]];
+function tourGroups() {
+  const mine = toursForMe();
+  return TOUR_GROUPS.map(([id, label]) => ({ id, label, tours: mine.filter(t => t.guide === id) })).filter(g => g.tours.length);
+}
+// Show me button (next to Help): a compact picker with every guided setup this person has
 function showMeMenu() {
-  openDrawer("Show Me", [{ note: "Pick one and do each step yourself. What you make is real." },
-    ...toursForMe().map(t => ({ label: t.title, fn: () => startTour(t) }))]);
+  const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const scrim = h("div", { class: "scrim", onclick: e => { if (e.target === scrim) close(); } },
+    h("div", { class: "modal smpick", role: "dialog", "aria-modal": "true", "aria-label": "Show Me" },
+      h("h3", {}, "Show Me"),
+      h("p", {}, "Pick a guided setup. You do each step yourself, and what you make is real."),
+      tourGroups().map(g => [h("div", { class: "smlbl" }, g.label),
+        g.tours.map(t => h("button", { type: "button", class: "smrow", onclick: () => { close(); startTour(t); } },
+          h("b", {}, t.title), h("small", {}, t.blurb)))]),
+      h("div", { class: "mbtns" }, btn("Close", close))));
+  document.body.append(scrim);
+  document.addEventListener("keydown", onKey);
+  scrim.querySelector(".smrow")?.focus();
 }
 let TOUR = null;
 const tbtn = (label, fn, cls = "") => h("button", { type: "button", class: "tbtn " + cls, onclick: fn }, label);
@@ -1357,8 +1385,8 @@ async function startTour(tour) {
   const shades = [0, 1, 2, 3].map(() => h("div", { class: "tshade" }));
   const blocker = h("div", { class: "tblock" }), ring = h("div", { class: "tring" });
   const stepLbl = h("div", { class: "tstep" }), sayEl = h("p", { role: "status", "aria-live": "polite" });
-  const leave = () => { endTour(); toast("Tour closed. What you made so far is still there."); };
-  const bubble = h("div", { class: "tbubble" }, stepLbl, sayEl, h("div", { class: "tbtns" }, tbtn("Leave tour", leave)));
+  const leave = () => { endTour(); toast("Setup closed. What you made so far is still there."); };
+  const bubble = h("div", { class: "tbubble" }, stepLbl, sayEl, h("div", { class: "tbtns" }, tbtn("Leave setup", leave)));
   const T = TOUR = { tour, ctx, steps, i: 0, busy: 0, lost: 0, el: null, area: null, stuck: null, scrolled: null,
     els: [...shades, blocker, ring, bubble] };
   document.body.append(...T.els);
@@ -1420,7 +1448,7 @@ async function startTour(tour) {
     const cur = steps[T.i];
     const text = T.stuck ? T.stuck.say
       : waiting ? "One moment..."
-      : !T.el && T.lost && now - T.lost > 8000 ? "I can't find the next item on this screen. Tap Leave tour, then start it again from Help."
+      : !T.el && T.lost && now - T.lost > 8000 ? "I can't find the next item on this screen. Tap Leave setup, then start it again from Show me."
       : !T.el ? "One moment..."
       : typeof cur.say === "function" ? cur.say(ctx) : cur.say;
     if (sayEl.textContent !== text) sayEl.textContent = text;
