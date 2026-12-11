@@ -612,7 +612,7 @@ main.wide{max-width:1400px}
 @keyframes hl{from{background:rgba(242,182,29,.35)}to{background:transparent}}
 @media (prefers-reduced-motion:reduce){.htopic.hl{animation:none;outline:2px solid #F2B61D}}
 .helptop{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 4px}
-.helptop a{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:15px;font-weight:700;
+.helptop a,.helptop .showme{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:15px;font-weight:700;
   text-decoration:none;color:var(--chalk);background:var(--btn);box-shadow:var(--btn-edge)}
 .drawer .dlabel{padding:4px 14px 8px;font-size:13px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:.4px}
 .drawer .ditem.dtog{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -668,6 +668,7 @@ ul.plist small{display:block;color:var(--muted);font-size:13px;overflow:hidden;t
 .toast.bad{background:#FFDAD6;color:#410002}
 /* ---------- Show Me tours ---------- */
 .tours{display:grid;gap:8px;margin:0 0 18px}
+.helptop .showme{border:0;font-family:inherit;line-height:inherit;cursor:pointer}
 .tourcard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);box-shadow:var(--card-edge)}
 .tourcard b{display:block}
 .tourcard .btn{flex-shrink:0}
@@ -964,6 +965,7 @@ const ICONS = {
   vote: '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V5h8v6"/><path d="M10 8l1.5 1.5L14 7"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4.3"/><path d="M12 17.6h.01"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  play: '<circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z"/>',
   admins: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>'
 };
 function icon(name, size = 20) {
@@ -1013,6 +1015,7 @@ function topbar() {
 function render(...nodes) {
   $app.replaceChildren(topbar(), h("main", { class: "wrap" },
     (location.hash !== "#/help" || S.me?.is_owner || S.homeMenu) && h("div", { class: "helptop" },
+      location.hash !== "#/help" && toursForMe().length ? h("button", { type: "button", class: "showme", onclick: showMeMenu }, icon("play", 18), "Show me") : null,
       location.hash !== "#/help" && h("a", { href: "#/help" }, icon("help", 18), "Help"),
       S.homeMenu
         ? h("span", { class: "menuwrap" }, iconBtn("menu", "Menu", S.homeMenu.fn, "solid"),
@@ -1316,6 +1319,11 @@ function toursForMe() {
   return TOURS.filter(t => ids.includes(t.guide));
 }
 
+// Show me button (next to Help): pick a tour from any page
+function showMeMenu() {
+  openDrawer("Show Me", [{ note: "Pick one and do each step yourself. What you make is real." },
+    ...toursForMe().map(t => ({ label: t.title, fn: () => startTour(t) }))]);
+}
 let TOUR = null;
 const tbtn = (label, fn, cls = "") => h("button", { type: "button", class: "tbtn " + cls, onclick: fn }, label);
 function tourCard({ title, lines, ok, cancel }) {
