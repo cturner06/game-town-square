@@ -2001,7 +2001,13 @@ async function newCommunity() {
   const v = await modal({ title: "New community", fields: [{ name: "name", label: "Community name", required: true, maxlength: 80 }], ok: "Create community" });
   if (!v || !v.name.trim()) return;
   try {
-    if (isSuper()) must(await sb.from("communities").insert({ name: v.name.trim() }));
+    if (isSuper()) {
+      // Same as the Commissioner path: whoever creates it is on its Admins list
+      const row = must(await sb.from("communities").insert({ name: v.name.trim() }).select("id").single());
+      const { error } = await sb.from("community_admins").insert({ community_id: row.id, user_id: S.me.id });
+      if (error && error.code !== "23505") throw new Error(error.message);
+      S.admin.add(row.id);
+    }
     else must(await sb.rpc("commish_new_community", { nm: v.name.trim() }));
     route();
   }
