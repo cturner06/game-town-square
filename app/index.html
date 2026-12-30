@@ -4972,7 +4972,17 @@ function ownerMenu() {
     { label: "What's coming", fn: () => go("#/preview") },
     { label: "Purchases", fn: () => go("#/purchases") },
     { label: "People", fn: () => go("#/people") },
-    { label: "Help and guides", fn: () => go("#/help") }]);
+    { label: "Help and guides", fn: () => go("#/help") },
+    { label: "Site documents", fn: siteDocs }]);
+}
+// Site documents: private files only the owner can open (storage bucket "site-docs"). Links stop working after 10 minutes.
+async function siteDocs() {
+  try {
+    const files = (must(await sb.storage.from("site-docs").list("", { limit: 50, sortBy: { column: "name", order: "asc" } })) || []).filter(f => f.id);
+    if (!files.length) return toast("No site documents have been added yet.");
+    const links = must(await sb.storage.from("site-docs").createSignedUrls(files.map(f => f.name), 600));
+    openDrawer("Site documents", links.map(l => ({ node: h("a", { class: "ditem", href: l.signedUrl, target: "_blank", rel: "noopener" }, l.path) })));
+  } catch (e) { toast(e.message, true); }
 }
 /* ---------- Square name fonts and photos ----------
    Each person picks a font for their square name and can upload a photo. On boards, any square
