@@ -3203,6 +3203,18 @@ const SPORTS = ["Football", "Basketball", "Baseball", "Softball", "Hockey", "Soc
 // Postseason weeks. Playoff game boards in them need the Playoffs pass; regular bowl games use board plans.
 const POSTSEASON = { "College Football": ["Bowls"], "NFL": ["Wild Card", "Divisional Round", "Conference Championships", "Super Bowl"] };
 const isPostWeek = (league, label) => (POSTSEASON[league] || []).includes(label);
+// ESPN keeps the College Football Playoff and the other bowls in one week, saved as "Bowls". On screen a playoff round
+// shows under the playoff's own name, and only bowl games show under Bowls. A week holding both shows as Postseason.
+const CFP_NAME = "College Football Playoff";
+const isCfpSet = x => /\bCFP\b|playoff|first round|quarterfinal|semifinal|national championship/i.test(x?.name || "") && !/\bbowls$/i.test(x.name);
+const isBowlsWeek = w => w?.league === "College Football" && w.label === "Bowls";
+const setLabel = (w, x) => isBowlsWeek(w) && isCfpSet(x) ? CFP_NAME : w?.label || "";
+function weekName(w) {
+  const names = [...new Set((w.board_sets || []).map(x => setLabel(w, x)))];
+  return names.length > 1 ? "Postseason" : names[0] || w.label;
+}
+// "College Football Week 5", but not "College Football College Football Playoff"
+const withLeague = (league, name) => name === CFP_NAME ? name : `${league} ${name}`;
 // One click makes a bracket game's board, or a bowl game's board, and opens it
 async function makeBracketBoard(pid, slot) {
   try { const bid = must(await sb.rpc("pool_make_board", { pid, s: slot })); toast("Board made"); go("#/b/" + bid); }
@@ -3254,6 +3266,9 @@ async function postseasonFolds(cid, postWeeks) {
             : g.winner_seed == null && g.top_seed != null && g.bottom_seed != null && btn("Make board", () => makeBracketBoard(p.id, g.slot), "primary"), g.winner_seed != null)),
           gs.filter(g => g.board_id).length, i + 1 === now) : null;
       });
+      // Finished rounds go below the ones still being played, newest first
+      const past = now > rounds.length ? rounds.length : now - 1;
+      groups.push(...groups.splice(0, past).reverse());
       out.push(fold(p.name, `${countOf(games.length, "game")} · ${countOf(games.filter(g => g.board_id).length, "board")} made`, full, groups));
     }
   } catch { /* brackets are hidden or unavailable: skip the folder */ }
@@ -3387,6 +3402,17 @@ async function dateProblem(w, iso) {
 }
 const setDateSort = (a, b) => String(a.game_date || "9999").localeCompare(String(b.game_date || "9999")) ||
   String(a.created_at).localeCompare(String(b.created_at));
+// Postseason: the round being played on top, then what comes after it, then finished rounds with the newest first.
+// Playoff rounds go ahead of bowl games, unless the playoff has nothing left to play and the bowls do.
+function currentFirst(x, y) {
+  const info = s => ({ done: s.boards.length > 0 && s.boards.every(b => b.final),
+    t: Math.min(...s.boards.map(b => Date.parse(b.kickoff_at || "") || Infinity), s.game_date ? Date.parse(s.game_date + "T12:00:00Z") : Infinity) });
+  const a = info(x), b = info(y);
+  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (isCfpSet(x) !== isCfpSet(y)) return isCfpSet(x) ? -1 : 1;
+  return (a.t === b.t ? 0 : a.t < b.t ? -1 : 1) * (a.done ? -1 : 1) || setDateSort(x, y);
+}
+const sortSets = w => w.board_sets.sort(isPostWeek(w.league, w.label) ? currentFirst : setDateSort);
 
 const weekSort = (a, b) => (b.season - a.season) || (b.sort_key - a.sort_key) || String(b.created_at).localeCompare(String(a.created_at));
 function setList(id, values) {
@@ -3405,7 +3431,8 @@ function weekTile(w) {
   }
   const n = /(\d+)/.exec(w.label || "");
   if (n) return { top: /preseason/i.test(w.label) ? "PRE" : "WEEK", big: n[1] };
-  const word = String(w.label || "").split(/\s+/)[0].slice(0, 6).toUpperCase();
+  const name = weekName(w);
+  const word = name === CFP_NAME ? "CFP" : name === "Postseason" ? "POST" : name.split(/\s+/)[0].slice(0, 6).toUpperCase();
   return { top: "", big: word, small: true };
 }
 const filled = b => (b.squares || []).filter(x => String(x || "").trim()).length;
@@ -3486,7 +3513,7 @@ async function viewCommunity(id, tab = "") {
       .select("id,community_id,league,season,label,sort_key,archived,created_at,board_sets(id,name,game_date,created_at,boards(id,top_team,side_team,locked,squares,kickoff_at,espn_event,final:scores->final))")
       .eq("community_id", id)).sort(weekSort);
     weeksForForm = weeks;
-    weeks.forEach(w => { w.board_sets.sort(setDateSort); });
+    weeks.forEach(sortSets);
 
     // Up next: the earliest game day that still has open boards, and only that day's boards
     const kick = x => Math.min(...x.boards.map(b => Date.parse(b.kickoff_at || "") || Infinity));
@@ -3502,7 +3529,7 @@ async function viewCommunity(id, tab = "") {
       const boards = nextSet.boards;
       const day = nextSet.name;
       body.push(h("section", { class: "upnext", "aria-label": "Up next" },
-        h("div", { class: "row" }, h("span", { class: "lbl" }, "Up next"), h("span", { class: "wk" }, next.label)),
+        h("div", { class: "row" }, h("span", { class: "lbl" }, "Up next"), h("span", { class: "wk" }, setLabel(next, nextSet))),
         h("a", { class: "day", href: "#/s/" + nextSet.id }, day),
         boards.length
           ? h("div", { class: "tiles" }, boards.slice(0, 4).map(b => {
@@ -3514,7 +3541,7 @@ async function viewCommunity(id, tab = "") {
             }))
           : h("span", { class: "lbl" }, "No boards yet. Open the week to add a board set."),
         boards.length > 4 && h("a", { class: "more", href: "#/s/" + nextSet.id }, `See all ${boards.length} boards`),
-        next.board_sets.length > 1 && h("a", { class: "more", href: "#/w/" + next.id }, `See all ${next.board_sets.length} game days in ${next.label}`)));
+        next.board_sets.length > 1 && h("a", { class: "more", href: "#/w/" + next.id }, `See all ${next.board_sets.length} game days in ${weekName(next)}`)));
     }
 
     const rest = weeks.filter(w => w !== next);
@@ -3524,20 +3551,20 @@ async function viewCommunity(id, tab = "") {
       catch (e) { toast(e.message, true); }
     };
     const card = w => {
-      const t = weekTile(w), st = weekStatus(w);
+      const t = weekTile(w), st = weekStatus(w), wn = weekName(w);
       const boards = w.board_sets.reduce((n, x) => n + x.boards.length, 0);
-      const title = w.board_sets[0]?.name || w.label;
+      const title = w.board_sets[0]?.name || wn;
       return h("div", { class: "wcard" },
-        h("a", { href: "#/w/" + w.id, "aria-label": `${w.label}: ${title}` },
+        h("a", { href: "#/w/" + w.id, "aria-label": `${wn}: ${title}` },
           h("div", { class: "wtile" }, t.top && h("small", {}, t.top), h("b", { class: t.small ? "sm" : "" }, t.big)),
           h("div", { class: "winfo" },
             h("div", { class: "t" }, h("b", {}, title), h("span", { class: "chip " + st.cls }, st.text)),
-            h("div", { class: "m" }, `${title === w.label ? countOf(w.board_sets.length, "board set") : w.label} · ${countOf(boards, "board")}`))),
+            h("div", { class: "m" }, `${title === wn ? countOf(w.board_sets.length, "board set") : wn} · ${countOf(boards, "board")}`))),
         h("div", { class: "wact" },
-          iconBtn("edit", `Edit ${w.label}`, () => editWeek(w), "sm"),
-          !folded(w) ? iconBtn("archive", `Archive ${w.label}`, () => setArchived([w], true, `${w.label} archived.`), "sm")
-            : w.archived && !auto(w) && iconBtn("unarchive", `Bring back ${w.label}`, () => setArchived([w], false, `${w.label} is back on the list.`), "sm"),
-          iconBtn("trash", `Delete ${w.label}`, () => deleteWeek(w), "sm bad")));
+          iconBtn("edit", `Edit ${wn}`, () => editWeek(w), "sm"),
+          !folded(w) ? iconBtn("archive", `Archive ${wn}`, () => setArchived([w], true, `${wn} archived.`), "sm")
+            : w.archived && !auto(w) && iconBtn("unarchive", `Bring back ${wn}`, () => setArchived([w], false, `${wn} is back on the list.`), "sm"),
+          iconBtn("trash", `Delete ${wn}`, () => deleteWeek(w), "sm bad")));
     };
     if (!weeks.length) body.push(h("p", { class: "empty" }, "No game weeks yet. Tap + to create one, then add a board set for each game day in it."));
     // Postseason weeks stay on top. Weeks an admin archived, and a football season's finished weeks, fold into
@@ -3706,7 +3733,7 @@ async function editWeek(w) {
 }
 
 async function deleteWeek(w) {
-  if (!await confirmBox("Delete game week?", `${w.label} (${w.league} ${seasonLabel(w.league, w.season)}) and all its board sets and boards will be deleted.`, "Delete week")) return;
+  if (!await confirmBox("Delete game week?", `${weekName(w)} (${w.league} ${seasonLabel(w.league, w.season)}) and all its board sets and boards will be deleted.`, "Delete week")) return;
   try {
     const rows = must(await sb.from("weeks").delete().eq("id", w.id).select());
     if (!rows.length) return toast("This week has a locked board. Only the super admin can delete it.", true);
@@ -3718,40 +3745,46 @@ async function viewWeek(id) {
   const w = must(await sb.from("weeks").select("*, communities(name)").eq("id", id).maybeSingle());
   if (!w) throw new Error("Game week not found. Check the link.");
   const sets = must(await sb.from("board_sets")
-    .select("id,name,game_date,week_id,community_id,created_at,boards(id,top_team,side_team,locked,squares,sort_order,created_at,final:scores->final)")
-    .eq("week_id", id)).sort(setDateSort);
+    .select("id,name,game_date,week_id,community_id,created_at,boards(id,top_team,side_team,locked,squares,sort_order,created_at,kickoff_at,final:scores->final)")
+    .eq("week_id", id));
+  w.board_sets = sets; sortSets(w);
   sets.forEach(x => x.boards.sort((a, b) => (a.sort_order - b.sort_order) || String(a.created_at).localeCompare(String(b.created_at))));
   const range = await weekRange(w);
   const mg = canManage(w.community_id);
   // Players only see game days that have boards; admins see every game day so they can fill it in
   const shown = mg ? sets : sets.filter(x => x.boards.length);
+  const wn = weekName({ ...w, board_sets: shown });
   const tile = b => {
     const n = filled(b);
     return h("a", { class: "grow", href: "#/b/" + b.id },
       h("div", {}, h("b", {}, boardName(b)), h("div", { class: "meta" }, b.final ? "Final" : b.locked ? "Locked" : `${n} of 100 filled`)),
       h("span", { class: "btn" }, "Open board"));
   };
+  const daySet = x => h("section", { class: "dayset", "aria-label": x.name },
+    h("div", { class: "dayhead" },
+      h("h2", {}, h("a", { href: "#/s/" + x.id }, x.name)),
+      mg && h("div", { class: "actions" },
+        btn("Rename", () => renameSet(x)), btn("Delete", () => deleteSet(x), "danger"))),
+    x.boards.length
+      ? h("div", { class: "gbox" }, x.boards.map(tile))
+      : h("p", { class: "empty", style: "margin:0" }, "No boards yet."),
+    mg && h("div", { class: "actions", style: "margin-top:10px" },
+      btn("Add board", () => addBoard({ ...x, weeks: w }, x.boards.length), x.boards.length ? "" : "primary")));
+  // The playoff and the bowls each get their own heading when a week holds both
+  const groups = new Map();
+  for (const x of shown) { const k = setLabel(w, x); groups.set(k, [...(groups.get(k) || []), x]); }
   render(
     mg && h("div", { class: "crumbs" }, h("a", { href: "#/c/" + w.community_id }, w.communities?.name || "Community")),
-    h("h1", {}, w.label),
+    h("h1", {}, wn),
     h("p", { class: "sub" }, `${w.league}, ${seasonLabel(w.league, w.season)} season` + (range && range.start !== range.end ? `: ${rangeText(range)}` : "") + (mg ? "" : ` (${w.communities?.name || ""})`)),
     h("div", { class: "actions" },
-      btn("Copy week link", () => copy(link("#/w/" + id), `Squares boards for ${w.league} ${w.label}${w.communities?.name ? " in " + w.communities.name : ""} on Game Town Square:`)),
+      btn("Copy week link", () => copy(link("#/w/" + id), `Squares boards for ${withLeague(w.league, wn)}${w.communities?.name ? " in " + w.communities.name : ""} on Game Town Square:`)),
       mg && btn("Edit week", () => editWeek(w)),
       mg && sets.some(x => x.boards.some(y => !y.locked)) &&
         btn("Lock open boards", () => lockAll(sets.flatMap(x => x.boards.filter(y => !y.locked).map(y => y.id)))),
       mg && btn("New board set", () => newSet(w), "primary")),
     shown.length
-      ? shown.map(x => h("section", { class: "dayset", "aria-label": x.name },
-          h("div", { class: "dayhead" },
-            h("h2", {}, h("a", { href: "#/s/" + x.id }, x.name)),
-            mg && h("div", { class: "actions" },
-              btn("Rename", () => renameSet(x)), btn("Delete", () => deleteSet(x), "danger"))),
-          x.boards.length
-            ? h("div", { class: "gbox" }, x.boards.map(tile))
-            : h("p", { class: "empty", style: "margin:0" }, "No boards yet."),
-          mg && h("div", { class: "actions", style: "margin-top:10px" },
-            btn("Add board", () => addBoard({ ...x, weeks: w }, x.boards.length), x.boards.length ? "" : "primary"))))
+      ? [...groups].map(([name, xs]) => [groups.size > 1 && h("p", { class: "seclbl", style: "font-size:18px" }, name), xs.map(daySet)])
       : h("p", { class: "empty" }, mg ? "Add a board set for each game day this week, like Saturday or Sunday." : "No boards posted for this week yet."),
     mg && h("div", { class: "actions", style: "margin-top:28px" }, btn("Delete week", () => deleteWeek(w), "danger"))
   );
@@ -3959,15 +3992,15 @@ async function viewSet(id) {
     .order("sort_order").order("created_at"));
   await loadSquareStyles(set.community_id);
   const mg = canManage(set.community_id);
-  const wk = set.weeks || {};
+  const wk = set.weeks || {}, wn = setLabel(wk, set);
   render(
     h("div", { class: "crumbs" },
       mg && [h("a", { href: "#/c/" + set.community_id }, set.communities?.name || "Community"), " › "],
-      h("a", { href: "#/w/" + set.week_id }, wk.label || "Game week")),
+      h("a", { href: "#/w/" + set.week_id }, wn || "Game week")),
     h("h1", {}, set.name),
-    h("p", { class: "sub" }, wk.league ? `${wk.label}, ${wk.league} ${seasonLabel(wk.league, wk.season)}` : ""),
+    h("p", { class: "sub" }, wk.league ? `${wn}, ${wn === CFP_NAME ? "" : wk.league + " "}${seasonLabel(wk.league, wk.season)}` : ""),
     h("div", { class: "actions" },
-      btn("Copy set link", () => copy(link("#/s/" + id), `Squares boards for ${set.name}${wk.label ? ", " + wk.label : ""}${set.communities?.name ? " in " + set.communities.name : ""} on Game Town Square:`)),
+      btn("Copy set link", () => copy(link("#/s/" + id), `Squares boards for ${set.name}${wn ? ", " + wn : ""}${set.communities?.name ? " in " + set.communities.name : ""} on Game Town Square:`)),
       mg && btn("Rename set", () => renameSet(set)),
       mg && btn("Move to week", () => moveSet(set)),
       mg && btn("Add board", () => addBoard(set, boards.length), "primary"),
@@ -3982,7 +4015,7 @@ function setMenu(set, wk) {
   return ["-", { heading: set.name },
     { label: "Add board", fn: () => addBoard({ ...set, weeks: wk }, (set.boards || []).length) },
     open.length && { label: "Lock open boards", fn: () => lockAll(open) },
-    { label: "Copy set link", fn: () => copy(link("#/s/" + set.id), `Squares boards for ${set.name}${wk?.label ? ", " + wk.label : ""} on Game Town Square:`) },
+    { label: "Copy set link", fn: () => copy(link("#/s/" + set.id), `Squares boards for ${set.name}${wk?.label ? ", " + setLabel(wk, set) : ""} on Game Town Square:`) },
     { label: "Rename set", fn: () => renameSet({ ...set, weeks: wk }) },
     { label: "Move to week", fn: () => moveSet(set) }];
 }
@@ -4629,7 +4662,7 @@ async function moveBoard(b, ctx) {
   if (sets.length < 2) return toast("Make another board set first.", true);
   const v = await modal({ title: "Move board", text: `Move ${boardName(b)} to a different board set.`,
     fields: [{ name: "set", label: "Board set", value: setId,
-      options: sets.map(x => ({ value: x.id, label: `${x.name} — ${x.weeks?.label || ""}` })) }], ok: "Move board" });
+      options: sets.map(x => ({ value: x.id, label: `${x.name} — ${setLabel(x.weeks, x)}` })) }], ok: "Move board" });
   if (!v || v.set === setId) return;
   try {
     const rows = must(await sb.from("boards").update({ set_id: v.set }).eq("id", b.id).select());
@@ -5253,16 +5286,17 @@ async function joinCommunityLink(tok) {
 }
 
 async function viewCommunityAsPlayer(c) {
-  const weeks = must(await sb.from("weeks").select("id,label,league,season,sort_key,archived,board_sets(id,name,game_date,boards(id))").eq("community_id", c.id));
+  const weeks = must(await sb.from("weeks").select("id,label,league,season,sort_key,archived,created_at,board_sets(id,name,game_date,created_at,boards(id,kickoff_at,final:scores->final))").eq("community_id", c.id));
   weeks.sort(weekSort).reverse();
+  weeks.forEach(sortSets);
   const item = w => {
     const n = w.board_sets.reduce((t, x) => t + x.boards.length, 0);
-    return h("li", {}, h("div", {}, h("a", { href: "#/w/" + w.id }, `${w.league} ${w.label}`),
+    return h("li", {}, h("div", {}, h("a", { href: "#/w/" + w.id }, withLeague(w.league, weekName({ ...w, board_sets: w.board_sets.filter(x => x.boards.length) }))),
       h("div", { class: "meta" }, `${countOf(n, "board")} · ${w.board_sets.map(x => x.name).join(", ") || "no game days yet"}`)));
   };
   // Postseason weeks on top; archived weeks and a football season's finished weeks fold into one folder per season
   const { folded, onTop, title: foldTitle } = foldPlan(weeks);
-  const post = weeks.filter(onTop);
+  const post = weeks.filter(onTop).reverse();      // newest round first
   const groups = new Map();
   for (const w of weeks) {
     if (onTop(w)) continue;
